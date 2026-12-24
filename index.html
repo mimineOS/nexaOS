@@ -62161,6 +62161,33 @@ body.lite .spkb>.spkr{animation:none}
       await sleep(900);
       return accepted();
     }
+    if (!(S.mos && S.mos.beta)) {
+      const c = O.querySelector(".bt9c");
+      O.querySelector(".bt9o").classList.add("bt9stop");
+      const x = document.createElement("div");
+      x.className = "bt9no";
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>';
+      c.appendChild(x);
+      await say("Programme bêta non activé", "Active-le dans l'application mOS › Bêta");
+      requestAnimationFrame(() => x.classList.add("on"));
+      try {
+        navigator.vibrate && navigator.vibrate([60, 50, 60]);
+      } catch (e) {
+      }
+      await sleep(1900);
+      close();
+      return;
+    }
+    if (S.mos && S.mos.beta) {
+      try {
+        await RELAY.put(R + "req/" + DK(), { dev: DK(), name: S.device && S.device.name || "Appareil", who: "mOS", acc: S.mos.acc && S.mos.acc.addr || "", t: Date.now(), st: "ok", mos: 1 });
+      } catch (e) {
+      }
+      O.querySelector(".bt9o").classList.add("bt9stop");
+      await say("Programme bêta", "Activé dans mOS");
+      await sleep(700);
+      return accepted();
+    }
     const r = await readReq();
     if (r && r.st === "ok") {
       O.querySelector(".bt9c").classList.add("bt9dark", "bt9nx");
@@ -63363,6 +63390,581 @@ body.lite .spkb>.spkr{animation:none}
       }
     };
   };
+})();
+</script>
+
+<style>
+/* ===== v61 : application mOS (programme bêta, nouvelles, aide, X19studio, demandes) ===== */
+.mo5{position:absolute;inset:0;display:flex;flex-direction:column;background:#05080c;color:#fff;overflow:hidden;font-size:14.5px}
+.mo5 button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+.mo5 input,.mo5 textarea,.mo5 select{font:inherit;color:inherit}
+.mo5hd{flex:none;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 48px) 18px 12px;background:linear-gradient(180deg,#000 0%,rgba(0,0,0,0) 100%)}
+.mo5hd img{width:42px;height:42px;border-radius:12px}
+.mo5hd div{flex:1;min-width:0}
+.mo5hd b{display:block;font-size:22px;font-weight:900;letter-spacing:-.3px}
+.mo5hd small{display:block;font-size:12.5px;opacity:.6;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mo5hd .mo5out{width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.08);display:grid;place-items:center}
+.mo5hd .mo5out svg{width:18px;height:18px}
+.mo5bd{flex:1;min-height:0;overflow:auto;padding:4px 16px 110px}
+.mo5tb{position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 18px);transform:translateX(-50%);display:flex;gap:4px;padding:6px;border-radius:24px;background:rgba(20,26,34,.92);box-shadow:0 10px 30px rgba(0,0,0,.5);border:1px solid rgba(0,255,255,.12);max-width:calc(100% - 20px);overflow-x:auto}
+.mo5tb button{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:62px;padding:7px 8px;border-radius:18px;font-size:11px;font-weight:700;opacity:.65}
+.mo5tb button svg{width:21px;height:21px}
+.mo5tb button.on{opacity:1;background:linear-gradient(135deg,rgba(0,255,255,.22),rgba(0,140,160,.22));color:#7ffcff}
+.mo5h2{margin:14px 2px 10px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.55}
+.mo5c{border-radius:22px;background:#10161e;border:1px solid rgba(255,255,255,.06);padding:16px;margin-bottom:12px}
+.mo5c h4{margin:0 0 6px;font-size:16.5px}
+.mo5c p{margin:0;opacity:.75;line-height:1.5}
+.mo5btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 20px;border-radius:15px;font-weight:800!important;background:linear-gradient(135deg,#00e5ff,#0097a7)!important;color:#002a30!important}
+.mo5btn.sec{background:rgba(255,255,255,.09)!important;color:#fff!important}
+.mo5btn.red{background:rgba(255,69,58,.16)!important;color:#ff6961!important}
+.mo5btn[disabled]{opacity:.5}
+.mo5row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+/* connexion */
+.mo5lg{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:30px;text-align:center;background:linear-gradient(180deg,#000 35%,#003c44 75%,#00e5ff 130%)}
+.mo5lg img{width:120px;height:120px;border-radius:30px;box-shadow:0 20px 50px rgba(0,229,255,.25)}
+.mo5lg h2{margin:6px 0 0;font-size:26px}
+.mo5lg p{margin:0;opacity:.7;max-width:330px;line-height:1.5}
+.mo5xm{display:flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:26px;background:linear-gradient(135deg,#7f6bff,#4a3cd6)!important;color:#fff;font-weight:800!important;font-size:15.5px;box-shadow:0 10px 26px rgba(127,107,255,.35);margin-top:10px}
+.mo5xm img{width:26px;height:26px;border-radius:7px;box-shadow:none}
+/* nouvelles */
+.mo5ps{border-radius:22px;overflow:hidden;background:#10161e;border:1px solid rgba(255,255,255,.06);margin-bottom:14px}
+.mo5ps .mo5m{position:relative;background:#000}
+.mo5ps .mo5m img,.mo5ps .mo5m video{display:block;width:100%;max-height:420px;object-fit:cover}
+.mo5ps .mo5m video{object-fit:contain;background:#000}
+.mo5ps .mo5ad{position:absolute;top:10px;left:10px;padding:3px 9px;border-radius:8px;background:#ffd60a;color:#2a2200;font-size:11px;font-weight:900;letter-spacing:.04em}
+.mo5ps .mo5tx{padding:14px 16px 16px}
+.mo5ps .mo5tx b{display:block;font-size:17px;margin-bottom:4px}
+.mo5ps .mo5tx p{margin:0;opacity:.75;line-height:1.5;white-space:pre-wrap}
+.mo5ps .mo5tx small{display:block;margin-top:8px;opacity:.45;font-size:12px}
+.mo5ps .mo5lk{display:inline-block;margin-top:10px;color:#7ffcff;font-weight:800}
+.mo5ps .mo5del{float:right;color:#ff6961;font-weight:800;font-size:12.5px}
+.mo5em{padding:30px 10px;text-align:center;opacity:.55}
+/* aide */
+.mo5sr{display:flex;align-items:center;gap:10px;height:46px;padding:0 14px;border-radius:15px;background:#10161e;border:1px solid rgba(255,255,255,.08);margin-bottom:12px}
+.mo5sr svg{width:18px;height:18px;opacity:.6;flex:none}
+.mo5sr input{flex:1;min-width:0;background:none;border:0;outline:none;font-size:15px}
+.mo5ch{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;margin-bottom:8px}
+.mo5ch button{flex:none;height:34px;padding:0 14px;border-radius:17px;background:rgba(255,255,255,.07);font-size:13px;font-weight:700}
+.mo5ch button.on{background:#00e5ff;color:#002a30}
+.mo5q{width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:#10161e;margin-bottom:8px}
+.mo5q i{width:36px;height:36px;border-radius:11px;flex:none;display:grid;place-items:center;font-style:normal;font-weight:900;background:linear-gradient(135deg,#00e5ff,#007c8a);color:#002a30}
+.mo5q span{flex:1;min-width:0}
+.mo5q b{display:block;font-size:14.5px}
+.mo5q small{display:block;opacity:.55;font-size:12px;margin-top:2px}
+.mo5st{margin:10px 0 0;padding:0 0 0 2px;list-style:none;counter-reset:mo5n}
+.mo5st li{position:relative;padding:10px 0 10px 40px;border-top:1px solid rgba(255,255,255,.06);line-height:1.45;counter-increment:mo5n}
+.mo5st li:before{content:counter(mo5n);position:absolute;left:0;top:9px;width:26px;height:26px;border-radius:9px;background:rgba(0,229,255,.16);color:#7ffcff;display:grid;place-items:center;font-weight:900;font-size:13px}
+/* bêta */
+.mo5bt{position:relative;overflow:hidden;border-radius:26px;padding:22px;background:linear-gradient(135deg,#1b1238,#06302f);border:1px solid rgba(139,92,255,.3);margin-bottom:12px}
+.mo5bt h3{margin:0 0 6px;font-size:22px}
+.mo5bt p{margin:0;opacity:.75;line-height:1.5;max-width:520px}
+.mo5sw{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px;border-radius:18px;background:rgba(0,0,0,.28)}
+.mo5sw span{flex:1}
+.mo5sw b{display:block}
+.mo5sw small{opacity:.6;font-size:12.5px}
+.mo5tg{position:relative;width:54px;height:32px;border-radius:16px;background:rgba(255,255,255,.2);flex:none;transition:background .25s}
+.mo5tg:after{content:'';position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;transition:transform .25s}
+.mo5tg.on{background:#1fe0a8}
+.mo5tg.on:after{transform:translateX(22px)}
+/* apps */
+.mo5ap{display:flex;align-items:center;gap:14px}
+.mo5ap .mo5ic{width:64px;height:64px;border-radius:18px;flex:none;display:grid;place-items:center;font-weight:900;font-size:19px;background:linear-gradient(135deg,#ff2d55,#ff9f0a 55%,#ffd60a);color:#fff;letter-spacing:-.5px}
+.mo5ap span{flex:1;min-width:0}
+.mo5pill{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:8px;background:rgba(255,214,10,.18);color:#ffd60a;font-size:11px;font-weight:900;vertical-align:middle}
+/* demandes */
+.mo5f{display:grid;gap:10px}
+.mo5f input,.mo5f textarea{width:100%;box-sizing:border-box;padding:12px 14px;border-radius:14px;border:1px solid rgba(255,255,255,.1);background:#0b1016;outline:none;font-size:14.5px}
+.mo5f textarea{min-height:110px;resize:vertical}
+.mo5sg{display:flex;gap:6px;padding:4px;border-radius:15px;background:#0b1016}
+.mo5sg button{flex:1;height:40px;border-radius:11px;font-weight:800;opacity:.6}
+.mo5sg button.on{opacity:1;background:#00e5ff;color:#002a30}
+.mo5rq{padding:14px;border-radius:16px;background:#10161e;margin-bottom:8px}
+.mo5rq b{display:block}
+.mo5rq p{margin:4px 0 0;opacity:.7;line-height:1.45;white-space:pre-wrap}
+.mo5rq small{display:block;opacity:.5;font-size:12px;margin-top:6px}
+.mo5rq .mo5rp{margin-top:8px;padding:10px 12px;border-radius:12px;background:rgba(0,229,255,.08);color:#bffcff}
+.mo5k{display:inline-block;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:900;margin-right:6px}
+.mo5kf{background:rgba(10,132,255,.2);color:#7fb8ff}
+.mo5kb{background:rgba(255,69,58,.2);color:#ff8a80}
+.mo5s0{background:rgba(255,255,255,.12)}.mo5s1{background:rgba(255,159,10,.2);color:#ffc266}.mo5s2{background:rgba(48,209,88,.2);color:#7ee69a}.mo5s3{background:rgba(255,69,58,.2);color:#ff8a80}
+.mo5ab{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.mo5ab button{height:32px;padding:0 12px;border-radius:10px;background:rgba(255,255,255,.08);font-size:12.5px;font-weight:800}
+/* bêta refusée (pas activée dans mOS) */
+.bt9no{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#ff3b30;display:grid;place-items:center;transform:scale(0);opacity:0;transition:transform .45s cubic-bezier(.2,1.4,.4,1),opacity .3s;box-shadow:0 0 60px rgba(255,59,48,.5);z-index:5}
+.bt9no.on{transform:scale(1);opacity:1}
+.bt9no svg{width:60px;height:60px}
+/* X19studio (bientôt) */
+.x19s{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:30px;background:radial-gradient(circle at 50% 30%,#3a1020,#07070a 70%);color:#fff}
+.x19s i{width:110px;height:110px;border-radius:30px;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:30px;background:linear-gradient(135deg,#ff2d55,#ff9f0a 55%,#ffd60a)}
+.x19s h2{margin:6px 0 0;font-size:26px}
+.x19s p{margin:0;opacity:.7;max-width:320px;line-height:1.5}
+/* PC et tablette : menu à gauche, contenu à droite */
+.mo5{container-type:inline-size}
+@container (min-width:820px){
+.mo5{display:grid!important;grid-template-columns:260px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"hd bd" "tb bd";background:linear-gradient(90deg,#070b10 0,#070b10 260px,#05080c 260px)}
+.mo5hd{grid-area:hd;padding:22px 18px 14px;background:none;border-right:1px solid rgba(255,255,255,.06)}
+.mo5hd img{width:48px;height:48px;border-radius:14px}
+.mo5bd{grid-area:bd;padding:26px 34px 30px;overflow:auto}
+.mo5bd>*{max-width:1100px}
+.mo5tb{grid-area:tb;position:static;transform:none;left:auto;bottom:auto;flex-direction:column;align-items:stretch;gap:4px;padding:8px 12px 20px;border-radius:0;background:none;box-shadow:none;border:0;border-right:1px solid rgba(255,255,255,.06);max-width:none;overflow:auto}
+.mo5tb button{flex-direction:row;justify-content:flex-start;gap:12px;min-width:0;padding:12px 14px;border-radius:14px;font-size:14.5px;opacity:.7}
+.mo5tb button svg{width:20px;height:20px}
+.mo5tb button:hover{background:rgba(255,255,255,.05);opacity:1}
+.mo5tb button.on{background:linear-gradient(135deg,rgba(0,229,255,.2),rgba(0,140,160,.18))}
+.mo5h2{font-size:14px;margin-top:4px}
+.mo5fd{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px}
+.mo5fd .mo5ps{margin:0}
+.mo5two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;align-items:start}
+.mo5bt{padding:30px}
+.mo5bt h3{font-size:28px}
+.mo5lg{grid-column:1/-1;grid-row:1/-1}
+}
+</style>
+<script>(function() {
+  const LOGO = "data:image/webp;base64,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";
+  const R = "m11/mos/";
+  const E = (x) => String(x == null ? "" : x).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  S.mos = S.mos || {};
+  const DKm = () => RELAY.k(S.device && (S.device.owner || S.device.id) || "dev");
+  const adm = () => {
+    try {
+      const a = XN2.cur();
+      return !!(a && a.admin);
+    } catch (e) {
+      return false;
+    }
+  };
+  const X19ICO = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2d55"/><stop offset=".55" stop-color="#ff9f0a"/><stop offset="1" stop-color="#ffd60a"/></linearGradient></defs><rect width="512" height="512" rx="116" fill="url(#g)"/><text x="256" y="300" text-anchor="middle" font-family="Arial,sans-serif" font-size="150" font-weight="900" fill="#fff">X19</text><text x="256" y="390" text-anchor="middle" font-family="Arial,sans-serif" font-size="54" font-weight="700" fill="#fff" opacity=".85">studio</text></svg>');
+  const IC = (p) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'.concat(p, "</svg>");
+  try {
+    APPS.mosapp = { n: "mOS" };
+    ICO.mosapp = LOGO;
+    if (typeof ICOL !== "undefined") ICOL.mosapp = LOGO;
+    if (typeof ICON !== "undefined" && typeof ICON === "object") ICON.mosapp = LOGO;
+    APPS.x19studio = { n: "X19studio", rm: 1 };
+    ICO.x19studio = X19ICO;
+    if (typeof OA_DESC !== "undefined") {
+      OA_DESC.mosapp = "Le programme bêta, les nouvelles de modestOS, l'aide « Comment on fait si… », X19studio, et vos demandes et signalements de bugs.";
+      OA_DESC.x19studio = "Le studio de XIARA (bientôt disponible).";
+    }
+    if (typeof OA_CAT !== "undefined") {
+      OA_CAT.mosapp = "tools";
+      OA_CAT.x19studio = "tools";
+    }
+    S.uninst = S.uninst || [];
+    S.uninst = S.uninst.filter((k) => k !== "mosapp");
+    if (!S.mos.x19) S.uninst.includes("x19studio") || S.uninst.push("x19studio");
+    if (!S.v61mos && S.home && S.home.pages) {
+      S.v61mos = 1;
+      const there = S.home.pages.some((p) => p.some((i) => i.k === "mosapp" || i.t === "g" && (i.apps || []).includes("mosapp")));
+      if (!there && S.home.pages[0]) S.home.pages[0].push({ t: "a", k: "mosapp", id: uid() });
+      save();
+    }
+    OS.syncApps && OS.syncApps();
+    setTimeout(() => {
+      try {
+        OS.renderHome();
+      } catch (e) {
+      }
+    }, 400);
+  } catch (e) {
+    console.warn("mOS", e);
+  }
+  RUN.x19studio = (root) => {
+    root.innerHTML = '<div class="x19s"><i>X19</i><h2>X19studio</h2><p>Le studio de XIARA arrive bientôt. Cette application sera mise à jour toute seule dès qu\'il sera prêt.</p></div>';
+    return { dark: true };
+  };
+  const HELP = [
+    ["Applications", "Comment on fait si je veux installer une application ?", ["Ouvre le Xstore.", "Cherche l'application ou choisis une catégorie.", "Touche Installer, puis accepte les autorisations demandées.", "L'application arrive sur ton écran d'accueil."]],
+    ["Applications", "Comment on fait si une application ne s'ouvre plus ?", ["Ferme l'application (balaye-la dans le multitâche).", "Rouvre-la : si son fichier manque, modestOS le retélécharge tout seul.", "Sinon, va dans le Xstore et touche Mettre à jour ou réinstalle-la."]],
+    ["Applications", "Comment on fait si je veux désinstaller une application ?", ["Garde le doigt sur son icône.", "Touche Désinstaller.", "Tu peux la retrouver plus tard dans Paramètres › Applications › Désinstallées."]],
+    ["Applications", "Comment on fait si je veux publier mon application ?", ["Ouvre le Xstore › Mes apps › Espace développeur.", "Connecte-toi (ou crée ton compte développeur).", "Suis les 7 étapes de publication et accepte les conditions du Xstore.", "Elle est publiée tout de suite, sauf si un code dangereux est trouvé."]],
+    ["Mise à jour", "Comment on fait si je veux mettre modestOS à jour ?", ["Ouvre Paramètres › Mise à jour.", "Touche Rechercher une mise à jour.", "Si une version est trouvée, touche Installer ou Télécharger."]],
+    ["Mise à jour", "Comment on fait si je veux rejoindre le programme bêta ?", ["Ouvre l'application mOS › Bêta.", "Active « Programme bêta ».", "Touche Ouvrir le programme bêta, puis Installer : nexaOS s'ouvre avec ton compte."]],
+    ["Mise à jour", "Comment on fait si je veux quitter nexaOS ?", ["Dans nexaOS, ouvre Paramètres › Mise à jour › Programme bêta.", "Touche Quitter le programme bêta.", "Tu reviens sur modestOS 11 avec ton compte."]],
+    ["Mise à jour", "Comment on fait si je veux passer à modestOS 10 ?", ["Paramètres › Mise à jour › Rechercher une mise à jour.", "La carte modestOS 10 apparaît : touche Télécharger.", "Tes comptes, Messages, Appels, Xstore et applications sont gardés."]],
+    ["Mise à jour", "Comment on fait si je suis bloqué sur nexaOS ou modestOS 10 ?", ["Ouvre l'adresse de modestOS 11 en ajoutant #nobeta à la fin.", "La redirection automatique s'arrête."]],
+    ["Partage", "Comment on fait si je veux envoyer une photo à un autre appareil ?", ["Ouvre la photo dans la Galerie et touche Partager.", "Choisis l'appareil dans Xsharing.", "L'autre appareil touche Accepter."]],
+    ["Partage", "Comment on fait si je veux utiliser Hand to share ?", ["Active X Gesture dans Paramètres.", "Montre ta main ouverte à la caméra puis ferme le poing : ce qui est à l'écran est saisi.", "Sur l'autre appareil, fais poing puis main ouverte pour le recevoir."]],
+    ["Partage", "Comment on fait si je veux reprendre sur le PC ce que je faisais sur le téléphone ?", ["Connecte le même compte sur les deux appareils.", "Active Continuité dans Paramètres › X Gesture › Xsharing et continuité.", "Sur le PC, touche l'icône avec un petit téléphone dans le dock."]],
+    ["Compte", "Comment on fait si j'ai oublié mon mot de passe ?", ["Sur l'écran de connexion (Mon compte ou Xstore), touche Mot de passe oublié.", "La demande part à l'ADMIN.", "Quand elle est acceptée, une fenêtre te demande ton nouveau mot de passe."]],
+    ["Compte", "Comment on fait si je veux me connecter avec Xmail ?", ["Crée ou connecte ton adresse dans Paramètres › Compte Xmail.", "Dans une application, touche le bouton Xmail.", "Confirme : tu es connecté. Coche « directement la prochaine fois » pour ne plus confirmer."]],
+    ["Compte", "Comment on fait si je veux sauvegarder mon téléphone ?", ["Paramètres › Sauvegarde.", "Choisis un mot de passe de sauvegarde.", "Touche Sauvegarder (ou active la sauvegarde automatique chaque semaine)."]],
+    ["Argent", "Comment on fait si je veux payer avec Xwallet ?", ["Ouvre Xwallet et vérifie ton solde de MOSpasse.", "Au moment de payer, tape ton code de paiement (ou utilise XID).", "Le paiement apparaît dans Mes dépenses."]],
+    ["Argent", "Comment on fait si je veux être remboursé ?", ["Ouvre xos://remboursement.modestOS dans XIARAnet.", "Touche Demander un remboursement et suis les 5 étapes.", "Le propriétaire répond, sinon l'ADMIN après 12 h."]],
+    ["Écran", "Comment on fait si je veux changer le fond d'écran ?", ["Garde le doigt sur un endroit vide de l'accueil.", "Touche Fond d'écran et choisis une image."]],
+    ["Écran", "Comment on fait si je veux changer l'écran de verrouillage ?", ["Garde le doigt sur l'écran de verrouillage (clic droit sur PC).", "Choisis l'horloge, la couleur, la disposition et les widgets.", "Touche OK."]],
+    ["Écran", "Comment on fait si je veux ajouter un widget ?", ["Garde le doigt sur un endroit vide de l'accueil.", "Touche Widgets, choisis-en un et sa taille.", "Glisse-le où tu veux."]],
+    ["Écran", "Comment on fait si je veux ranger mes applications dans un groupe ?", ["Garde le doigt sur une application.", "Glisse-la sur une autre application : un groupe est créé."]],
+    ["Système", "Comment on fait si je veux utiliser ColyneAI ?", ["Sur téléphone : garde le doigt sur la barre du bas ou dis « Hey Colyne ».", "Sur PC : touche le bouton ColyneAI en bas à gauche.", "Pose ta question ou glisse une photo, un fichier ou une application dessus."]],
+    ["Système", "Comment on fait si l'écran reste flou ou bloqué ?", ["Glisse la barre du bas vers le haut pour revenir à l'accueil.", "Sinon, menu d'alimentation (deux doigts) › Redémarrer.", "En dernier recours : reloadSTART › clear cache."]],
+    ["Système", "Comment on fait si je veux entrer dans reloadSTART ?", ["Ouvre le menu d'alimentation (appui à deux doigts).", "Glisse le bouton vers le haut et garde-le 6 s : reloadSTART apparaît en orange.", "Relâche pour entrer."]],
+    ["Système", "Comment on fait si je n'ai plus Internet ?", ["Les envois (messages, mails…) attendent : une icône bleue tourne près de la batterie.", "Ils partent tout seuls quand Internet revient.", "Vérifie que le mode avion est coupé."]],
+    ["Système", "Comment on fait si je veux changer la langue ?", ["Paramètres › Système › Langue.", "Choisis Français, English, Español, Русский, 中文 ou 한국어."]],
+    ["Communication", "Comment on fait si je veux créer un groupe dans Messages ?", ["Ouvre Messages et touche Nouveau.", "Choisis Nouveau groupe, donne un nom et ajoute les membres."]],
+    ["Communication", "Comment on fait si je veux partager mon écran pendant un appel ?", ["Pendant l'appel, touche Écran.", "Sur PC, choisis la fenêtre ou l'écran à montrer."]],
+    ["mOS", "Comment on fait si je veux proposer une idée ou signaler un bug ?", ["Ouvre mOS › Demandes.", "Choisis Fonctionnalité ou Bug, écris un titre et une explication.", "Touche Envoyer : tu verras ici la réponse de l'ADMIN."]]
+  ];
+  RUN.mosapp = (root, arg) => {
+    root.innerHTML = "";
+    const W = document.createElement("div");
+    W.className = "mo5";
+    root.appendChild(W);
+    let tab = arg && arg.tab || "news", hq = "", hc = "Tout", kind = "feat";
+    const me = () => S.mos.acc;
+    const login = () => {
+      W.innerHTML = '<div class="mo5lg"><img src="'.concat(LOGO, '" alt="mOS"><h2>mOS</h2><p>Les nouvelles de modestOS, le programme bêta, l\'aide et tes demandes. Connecte-toi avec ton compte Xmail pour continuer.</p><button class="mo5xm" id="mo5X"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/></svg>Continuer avec Xmail</button><small style="opacity:.5">Connexion rapide : un seul bouton</small></div>');
+      W.querySelector("#mo5X").onclick = async () => {
+        try {
+          if (!OS.xmailLogin) throw new Error("Xmail indisponible");
+          const r = await OS.xmailLogin("mOS", LOGO, "mos");
+          if (!r || !r.addr) return;
+          S.mos.acc = { addr: r.addr, name: r.name || r.addr.split("@")[0], id: r.id || "", t: Date.now() };
+          save();
+          notch("Connecté à mOS", "ok", 1400);
+          draw();
+        } catch (e) {
+          notch(e.message || "Connexion impossible", "err");
+        }
+      };
+    };
+    const TABS = () => [["news", "Nouvelles", IC('<path d="M4 5h13a3 3 0 0 1 3 3v11H7a3 3 0 0 1-3-3z"/><path d="M8 9h8M8 13h8M8 17h5"/>')], ["help", "Aide", IC('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17h.01"/>')], ["beta", "Bêta", IC('<path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3"/><path d="M7 15h10"/>')], ["apps", "Apps", IC('<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>')], ["req", "Demandes", IC('<path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/>')]].concat(adm() ? [["adm", "ADMIN", IC('<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>')]] : []);
+    const draw = () => {
+      if (!me()) return login();
+      W.innerHTML = '<div class="mo5hd"><img src="'.concat(LOGO, '" alt=""><div><b>mOS</b><small>').concat(E(me().name), " · ").concat(E(me().addr), '</small></div><button class="mo5out" id="mo5O" title="Se déconnecter">').concat(IC('<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>'), '</button></div><div class="mo5bd" id="mo5B"></div><div class="mo5tb">').concat(TABS().map(([k, t, i]) => '<button data-mo5t="'.concat(k, '" class="').concat(tab === k ? "on" : "", '">').concat(i).concat(t, "</button>")).join(""), "</div>");
+      W.querySelector("#mo5O").onclick = async () => {
+        if (await ask("Se déconnecter de mOS ?", "Tu pourras te reconnecter avec Xmail.", "Se déconnecter")) {
+          delete S.mos.acc;
+          save();
+          draw();
+        }
+      };
+      W.querySelector(".mo5tb").onclick = (e) => {
+        const b = e.target.closest("[data-mo5t]");
+        if (!b) return;
+        tab = b.dataset.mo5t;
+        draw();
+      };
+      const B = W.querySelector("#mo5B");
+      ({ news, help, beta, apps, req, adm: admin }[tab] || news)(B);
+    };
+    const media = async (p, box) => {
+      if (!p.blob) return;
+      try {
+        const k = "mo5m_" + p.blob;
+        let r = await DB.get("kv", k).catch(() => null);
+        let bl = r && r.v;
+        if (!bl) {
+          bl = new Blob([await RELAY.getBlob(p.blob)], { type: p.type || "" });
+          DB.put("kv", { id: k, v: bl }).catch(() => {
+          });
+        }
+        const u = URL.createObjectURL(bl);
+        box.innerHTML = (p.kind === "video" ? '<video src="'.concat(u, '" controls playsinline preload="metadata"></video>') : '<img src="'.concat(u, '" alt="">')) + (p.ad ? '<span class="mo5ad">PUB</span>' : "");
+      } catch (e) {
+        box.innerHTML = '<div class="mo5em">Média indisponible</div>';
+      }
+    };
+    const news = async (B) => {
+      B.innerHTML = '<div class="mo5h2">Nouvelles de modestOS</div><div class="mo5fd" id="mo5F"><div class="mo5em">Chargement…</div></div>';
+      const P = await RELAY.get(R + "posts").catch(() => null) || {};
+      const L = Object.entries(P).map(([id, v]) => Object.assign({ id }, v || {})).sort((a, b) => (b.t || 0) - (a.t || 0));
+      const F = B.querySelector("#mo5F");
+      if (!F) return;
+      if (!L.length) {
+        F.innerHTML = '<div class="mo5em">Rien de publié pour le moment.</div>';
+        return;
+      }
+      F.innerHTML = L.map((p) => '<div class="mo5ps" data-mo5p="'.concat(E(p.id), '">').concat(p.blob ? '<div class="mo5m"><div class="mo5em">Chargement…</div></div>' : "", '<div class="mo5tx">').concat(adm() ? '<button class="mo5del" data-mo5d="'.concat(E(p.id), '">Supprimer</button>') : "").concat(p.ad && !p.blob ? '<span class="mo5k mo5s1">PUB</span>' : "", "<b>").concat(E(p.title || ""), "</b>").concat(p.text ? "<p>".concat(E(p.text), "</p>") : "").concat(p.link ? '<a class="mo5lk" href="#" data-mo5l="'.concat(E(p.link), '">').concat(p.ad ? "En savoir plus" : "Ouvrir", " ›</a>") : "", "<small>").concat(new Date(p.t || 0).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), "</small></div></div>")).join("");
+      L.forEach((p) => {
+        const box = F.querySelector('[data-mo5p="'.concat(CSS.escape(p.id), '"] .mo5m'));
+        if (box) media(p, box);
+      });
+      F.onclick = async (e) => {
+        const d = e.target.closest("[data-mo5d]");
+        if (d) {
+          if (await ask("Supprimer cette publication ?", "Elle disparaîtra de mOS pour tout le monde.", "Supprimer", 1)) {
+            await RELAY.del(R + "posts/" + d.dataset.mo5d).catch(() => {
+            });
+            news(B);
+          }
+          return;
+        }
+        const l = e.target.closest("[data-mo5l]");
+        if (l) {
+          e.preventDefault();
+          const u = l.dataset.mo5l;
+          if (/^xos:\/\//i.test(u) && OS.xnetOpen) OS.xnetOpen(u);
+          else if (/^https:\/\//i.test(u)) {
+            try {
+              window.open(u, "_blank", "noopener");
+            } catch (x) {
+            }
+          }
+        }
+      };
+    };
+    const extra = () => Object.values(S.mos.help || {});
+    const help = (B) => {
+      const all = HELP.map((h) => ({ c: h[0], q: h[1], s: h[2] })).concat(extra());
+      const cats = ["Tout"].concat([...new Set(all.map((h) => h.c))]);
+      B.innerHTML = '<div class="mo5h2">Comment on fait si…</div><label class="mo5sr">'.concat(IC('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>'), '<input id="mo5Q" placeholder="Rechercher (ex. bêta, photo, mot de passe)" value="').concat(E(hq), '"></label><div class="mo5ch">').concat(cats.map((c) => '<button data-mo5c="'.concat(E(c), '" class="').concat(hc === c ? "on" : "", '">').concat(E(c), "</button>")).join(""), '</div><div id="mo5L"></div>');
+      const list = () => {
+        const q = hq.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+        const L = all.filter((h) => (hc === "Tout" || h.c === hc) && (!q || (h.q + " " + h.s.join(" ")).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").includes(q)));
+        B.querySelector("#mo5L").innerHTML = L.length ? L.map((h, i) => '<button class="mo5q" data-mo5h="'.concat(i, '"><i>?</i><span><b>').concat(E(h.q), "</b><small>").concat(E(h.c), " · ").concat(h.s.length, " étape").concat(h.s.length > 1 ? "s" : "", "</small></span></button>")).join("") : '<div class="mo5em">Aucune réponse. Pose ta question dans Demandes.</div>';
+        B.querySelector("#mo5L").onclick = (e) => {
+          const b = e.target.closest("[data-mo5h]");
+          if (!b) return;
+          const h = L[+b.dataset.mo5h];
+          const sh = OS.sheet(h.q, '<ol class="mo5st">'.concat(h.s.map((x) => "<li>".concat(E(x), "</li>")).join(""), "</ol>"));
+        };
+      };
+      list();
+      B.querySelector("#mo5Q").oninput = (e) => {
+        hq = e.target.value;
+        list();
+      };
+      B.querySelector(".mo5ch").onclick = (e) => {
+        const b = e.target.closest("[data-mo5c]");
+        if (!b) return;
+        hc = b.dataset.mo5c;
+        help(B);
+      };
+    };
+    const beta = (B) => {
+      const on = !!S.mos.beta;
+      const nx = !!window.__NEXA;
+      B.innerHTML = '<div class="mo5bt"><h3>Programme bêta</h3><p>Essaie nexaOS 11, la version bêta de modestOS, avant tout le monde. Plus besoin de l\'accord de l\'ADMIN : le programme s\'active ici.</p>\n      <div class="mo5sw"><span><b>Programme bêta</b><small>'.concat(nx ? "Tu es déjà sur nexaOS" : on ? "Activé sur cet appareil" : "Désactivé", '</small></span><button class="mo5tg ').concat(on || nx ? "on" : "", '" id="mo5BT" ').concat(nx ? "disabled" : "", ' aria-label="Programme bêta"></button></div>\n      <div class="mo5row"><button class="mo5btn" id="mo5BO" ').concat(on && !nx ? "" : "disabled", '>Ouvrir le programme bêta</button></div></div>\n      <div class="mo5c"><h4>Bon à savoir</h4><p>Ton compte, tes messages et ton Xstore passent dans nexaOS. Tu peux quitter la bêta quand tu veux depuis nexaOS › Paramètres › Mise à jour.</p></div>');
+      const t = B.querySelector("#mo5BT");
+      if (t) t.onclick = () => {
+        if (nx) return;
+        S.mos.beta = !S.mos.beta;
+        S.mos.betaT = Date.now();
+        save();
+        try {
+          RELAY.put(R + "beta/" + DKm(), S.mos.beta ? { on: 1, acc: me().addr, t: Date.now() } : null).catch(() => {
+          });
+        } catch (e) {
+        }
+        notch(S.mos.beta ? "Programme bêta activé" : "Programme bêta désactivé", "ok", 1500);
+        beta(B);
+      };
+      const o = B.querySelector("#mo5BO");
+      if (o) o.onclick = () => OS.betaOpen && OS.betaOpen();
+    };
+    const apps = (B) => {
+      const has = !!(S.mos.x19 && !(S.uninst || []).includes("x19studio"));
+      B.innerHTML = '<div class="mo5h2">Applications de mOS</div><div class="mo5c"><div class="mo5ap"><div class="mo5ic">X19</div><span><h4 style="margin:0">X19studio<span class="mo5pill">BIENTÔT</span></h4><p style="font-size:13px;margin-top:4px">Le studio de XIARA. Installe-le maintenant : il se mettra à jour tout seul dès qu\'il sera prêt.</p></span></div>\n      <div class="mo5row"><button class="mo5btn" id="mo5XI">'.concat(has ? "Ouvrir" : "Installer", "</button>").concat(has ? '<button class="mo5btn red" id="mo5XU">Désinstaller</button>' : "", "</div></div>");
+      B.querySelector("#mo5XI").onclick = () => {
+        if (has) {
+          OS.open("x19studio");
+          return;
+        }
+        S.mos.x19 = 1;
+        S.uninst = (S.uninst || []).filter((k) => k !== "x19studio");
+        const there = S.home.pages.some((p) => p.some((i) => i.k === "x19studio"));
+        if (!there) S.home.pages[S.home.pages.length - 1].push({ t: "a", k: "x19studio", id: uid() });
+        save();
+        OS.syncApps && OS.syncApps();
+        OS.renderHome();
+        notch("X19studio installée", "ok", 1600);
+        apps(B);
+      };
+      const u = B.querySelector("#mo5XU");
+      if (u) u.onclick = async () => {
+        if (await ask("Désinstaller X19studio ?", "Tu pourras la réinstaller depuis mOS.", "Désinstaller", 1)) {
+          S.mos.x19 = 0;
+          OS.uninstall("x19studio", true);
+          setTimeout(() => apps(B), 300);
+        }
+      };
+    };
+    const ST = [["Envoyée", "mo5s0"], ["En cours", "mo5s1"], ["Faite", "mo5s2"], ["Refusée", "mo5s3"]];
+    const rqHTML = (r, a) => '<div class="mo5rq"><span class="mo5k '.concat(r.type === "bug" ? "mo5kb" : "mo5kf", '">').concat(r.type === "bug" ? "BUG" : "IDÉE", '</span><span class="mo5k ').concat((ST[r.st | 0] || ST[0])[1], '">').concat((ST[r.st | 0] || ST[0])[0], "</span><b>").concat(E(r.title || ""), "</b><p>").concat(E(r.text || ""), "</p><small>").concat(a ? E(r.by && r.by.name || "") + " · " + E(r.by && r.by.addr || "") + " · " : "").concat(new Date(r.t || 0).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), "</small>").concat(r.reply ? '<div class="mo5rp"><b style="font-size:12px;opacity:.7">Réponse de l\'ADMIN</b>'.concat(E(r.reply), "</div>") : "").concat(a ? '<div class="mo5ab">'.concat(ST.map((s, i) => '<button data-mo5s="'.concat(E(r.id), ":").concat(i, '">').concat(s[0], "</button>")).join(""), '<button data-mo5r="').concat(E(r.id), '">Répondre</button><button data-mo5x="').concat(E(r.id), '" style="color:#ff6961">Supprimer</button></div>') : "", "</div>");
+    const req = async (B) => {
+      B.innerHTML = '<div class="mo5two"><div><div class="mo5h2">Nouvelle demande</div><div class="mo5c"><div class="mo5f"><div class="mo5sg"><button data-mo5k="feat" class="'.concat(kind === "feat" ? "on" : "", '">Fonctionnalité</button><button data-mo5k="bug" class="').concat(kind === "bug" ? "on" : "", '">Bug</button></div>\n      <input id="mo5T" maxlength="90" placeholder="').concat(kind === "bug" ? "Ce qui ne marche pas" : "Ton idée en quelques mots", '"><textarea id="mo5D" maxlength="2000" placeholder="').concat(kind === "bug" ? "Où, quand, ce que tu faisais, ce qui s'est passé…" : "Explique ce que tu aimerais et pourquoi…", '"></textarea>\n      <div><button class="mo5btn" id="mo5S">Envoyer</button></div></div></div></div><div><div class="mo5h2">Mes demandes</div><div id="mo5M"><div class="mo5em">Chargement…</div></div></div></div>');
+      B.querySelector(".mo5sg").onclick = (e) => {
+        const b = e.target.closest("[data-mo5k]");
+        if (!b) return;
+        kind = b.dataset.mo5k;
+        req(B);
+      };
+      B.querySelector("#mo5S").onclick = async () => {
+        const t = B.querySelector("#mo5T").value.trim(), d = B.querySelector("#mo5D").value.trim();
+        if (t.length < 3) return notch("Écris un titre", "err");
+        if (d.length < 10) return notch("Explique un peu plus (10 caractères minimum)", "err");
+        const b = B.querySelector("#mo5S");
+        b.disabled = true;
+        try {
+          const id = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5);
+          await RELAY.put(R + "req/" + id, { type: kind, title: t, text: d, by: { addr: me().addr, name: me().name }, dev: DKm(), os: window.__NEXA ? "nexaOS" : "modestOS 11", ver: String(window.__M11B || ""), st: 0, t: Date.now() });
+          notch(kind === "bug" ? "Bug signalé, merci !" : "Idée envoyée, merci !", "ok", 1800);
+          req(B);
+        } catch (e) {
+          notch("Envoi impossible : serveur indisponible", "err");
+          b.disabled = false;
+        }
+      };
+      const Q = await RELAY.get(R + "req").catch(() => null) || {};
+      const L = Object.entries(Q).map(([id, v]) => Object.assign({ id }, v || {})).filter((r) => r.by && r.by.addr === me().addr).sort((a, b) => (b.t || 0) - (a.t || 0));
+      const M = B.querySelector("#mo5M");
+      if (M) M.innerHTML = L.length ? L.map((r) => rqHTML(r, false)).join("") : '<div class="mo5em">Tu n\'as encore rien envoyé.</div>';
+      S.mos.seen = Date.now();
+      save();
+    };
+    const admin = async (B) => {
+      if (!adm()) {
+        tab = "news";
+        return draw();
+      }
+      let file = null;
+      B.innerHTML = '<div class="mo5two"><div><div class="mo5h2">Publier dans mOS</div><div class="mo5c"><div class="mo5f"><input id="mo5PT" maxlength="100" placeholder="Titre"><textarea id="mo5PX" maxlength="3000" placeholder="Texte (facultatif)"></textarea><input id="mo5PL" placeholder="Lien (facultatif) : xos://… ou https://…">\n      <div class="mo5row" style="margin:0"><button class="mo5btn sec" id="mo5PF">Image ou vidéo</button><label style="display:flex;align-items:center;gap:8px;font-weight:700"><input type="checkbox" id="mo5PA" style="width:20px;height:20px"> Publicité</label></div><small id="mo5PN" style="opacity:.6"></small>\n      <div><button class="mo5btn" id="mo5PP">Publier</button></div></div></div>\n      <div class="mo5h2">Ajouter une aide « Comment on fait si… »</div><div class="mo5c"><div class="mo5f"><input id="mo5HC" maxlength="30" placeholder="Catégorie (ex. Applications)"><input id="mo5HQ" maxlength="140" placeholder="Comment on fait si…"><textarea id="mo5HS" placeholder="Une étape par ligne"></textarea><div><button class="mo5btn" id="mo5HP">Ajouter pour tout le monde</button></div></div></div></div>\n      <div><div class="mo5h2">Demandes et bugs</div><div class="mo5ch" id="mo5AF"><button data-mo5f="all" class="on">Toutes</button><button data-mo5f="feat">Idées</button><button data-mo5f="bug">Bugs</button><button data-mo5f="open">À traiter</button></div><div id="mo5AL"><div class="mo5em">Chargement…</div></div></div></div>';
+      const pf = B.querySelector("#mo5PF");
+      pf.onclick = () => {
+        const i = document.createElement("input");
+        i.type = "file";
+        i.accept = "image/*,video/*";
+        i.onchange = () => {
+          file = i.files[0] || null;
+          B.querySelector("#mo5PN").textContent = file ? file.name + " · " + Math.round(file.size / 1024) + " Ko" : "";
+        };
+        i.click();
+      };
+      B.querySelector("#mo5PP").onclick = async () => {
+        const t = B.querySelector("#mo5PT").value.trim(), x = B.querySelector("#mo5PX").value.trim(), l = B.querySelector("#mo5PL").value.trim(), ad = B.querySelector("#mo5PA").checked;
+        if (!t) return notch("Donne un titre", "err");
+        if (l && !/^(xos|https):\/\//i.test(l)) return notch("Le lien doit commencer par xos:// ou https://", "err");
+        if (file && file.size > 40 * 1048576) return notch("40 Mo maximum", "err");
+        const b = B.querySelector("#mo5PP");
+        b.disabled = true;
+        b.textContent = "Envoi…";
+        try {
+          let blob = null, kd = "text";
+          if (file) {
+            kd = /^video\//.test(file.type) ? "video" : "img";
+            blob = await RELAY.putBlob(file, (p) => {
+              b.textContent = "Envoi… " + Math.round(p * 100) + " %";
+            });
+          }
+          const id = "p" + Date.now().toString(36);
+          await RELAY.put(R + "posts/" + id, { title: t, text: x, link: l || null, ad: ad ? 1 : null, kind: kd, blob: blob || null, type: file ? file.type : null, t: Date.now(), by: "ADMIN" });
+          notch("Publié dans mOS", "ok", 1500);
+          tab = "news";
+          draw();
+        } catch (e) {
+          notch("Publication impossible : " + (e.message || ""), "err");
+          b.disabled = false;
+          b.textContent = "Publier";
+        }
+      };
+      B.querySelector("#mo5HP").onclick = async () => {
+        const c = B.querySelector("#mo5HC").value.trim() || "Autre", q = B.querySelector("#mo5HQ").value.trim(), st = B.querySelector("#mo5HS").value.split("\n").map((x) => x.trim()).filter(Boolean);
+        if (q.length < 8 || !st.length) return notch("Écris la question et au moins une étape", "err");
+        const id = "h" + Date.now().toString(36);
+        try {
+          await RELAY.put(R + "help/" + id, { c, q, s: st, t: Date.now() });
+          S.mos.help = S.mos.help || {};
+          S.mos.help[id] = { c, q, s: st };
+          save();
+          notch("Aide ajoutée", "ok", 1400);
+          ["#mo5HC", "#mo5HQ", "#mo5HS"].forEach((s) => B.querySelector(s).value = "");
+        } catch (e) {
+          notch("Serveur indisponible", "err");
+        }
+      };
+      let F = "all";
+      const Q = await RELAY.get(R + "req").catch(() => null) || {};
+      let L = Object.entries(Q).map(([id, v]) => Object.assign({ id }, v || {})).sort((a, b) => (b.t || 0) - (a.t || 0));
+      const list = () => {
+        const A = B.querySelector("#mo5AL");
+        if (!A) return;
+        const V = L.filter((r) => F === "all" || (F === "open" ? (r.st | 0) < 2 : r.type === F));
+        A.innerHTML = V.length ? V.map((r) => rqHTML(r, true)).join("") : '<div class="mo5em">Aucune demande.</div>';
+      };
+      list();
+      B.querySelector("#mo5AF").onclick = (e) => {
+        const b = e.target.closest("[data-mo5f]");
+        if (!b) return;
+        F = b.dataset.mo5f;
+        B.querySelectorAll("#mo5AF button").forEach((x) => x.classList.toggle("on", x === b));
+        list();
+      };
+      B.querySelector("#mo5AL").onclick = async (e) => {
+        const s = e.target.closest("[data-mo5s]"), r = e.target.closest("[data-mo5r]"), x = e.target.closest("[data-mo5x]");
+        if (s) {
+          const [id, i] = s.dataset.mo5s.split(":");
+          await RELAY.patch(R + "req/" + id, { st: +i, u: Date.now() }).catch(() => {
+          });
+          const o = L.find((z) => z.id === id);
+          if (o) o.st = +i;
+          list();
+          return;
+        }
+        if (r) {
+          const id = r.dataset.mo5r;
+          const o = L.find((z) => z.id === id);
+          const sh = OS.sheet("Répondre", '<div class="mo5f"><textarea id="mo5RT" style="min-height:120px;width:100%;box-sizing:border-box;padding:12px;border-radius:12px">'.concat(E(o && o.reply || ""), '</textarea><button class="mo5btn" id="mo5RS">Envoyer la réponse</button></div>'));
+          sh.querySelector("#mo5RS").onclick = async () => {
+            const v = sh.querySelector("#mo5RT").value.trim();
+            await RELAY.patch(R + "req/" + id, { reply: v || null, u: Date.now() }).catch(() => {
+            });
+            if (o) o.reply = v;
+            sh.close();
+            list();
+            notch("Réponse envoyée", "ok", 1300);
+          };
+          return;
+        }
+        if (x) {
+          const id = x.dataset.mo5x;
+          if (await ask("Supprimer cette demande ?", "", "Supprimer", 1)) {
+            await RELAY.del(R + "req/" + id).catch(() => {
+            });
+            L = L.filter((z) => z.id !== id);
+            list();
+          }
+        }
+      };
+    };
+    draw();
+    return { dark: true };
+  };
+  const syncMos = async () => {
+    try {
+      if (!S.setup || !RELAY.on || !RELAY.on()) return;
+      const h = await RELAY.get(R + "help").catch(() => null);
+      if (h) {
+        S.mos.help = {};
+        for (const k in h) if (h[k] && h[k].q) S.mos.help[k] = { c: h[k].c || "Autre", q: h[k].q, s: h[k].s || [] };
+        save();
+      }
+      if (!S.mos.acc && !adm()) return;
+      const Q = await RELAY.get(R + "req").catch(() => null) || {};
+      const last = S.mos.nt || 0;
+      let n = 0, a = 0, m = 0;
+      for (const k in Q) {
+        const r = Q[k];
+        if (!r) continue;
+        if (S.mos.acc && r.by && r.by.addr === S.mos.acc.addr && (r.u || 0) > last) {
+          n++;
+          m = Math.max(m, r.u);
+        }
+        if (adm() && (r.t || 0) > last && (r.st | 0) === 0) {
+          a++;
+          m = Math.max(m, r.t);
+        }
+      }
+      if (last && n) addNotif({ id: "mos" + m, icon: "info", app: "mosapp", title: "mOS", text: n > 1 ? n + " demandes ont une réponse" : "Ta demande a une réponse" });
+      if (last && a) addNotif({ id: "mosa" + m, icon: "info", app: "mosapp", title: "mOS · ADMIN", text: a > 1 ? a + " nouvelles demandes" : "Nouvelle demande ou bug signalé" });
+      S.mos.nt = Math.max(Date.now() - 1e3, m || 0);
+      save();
+    } catch (e) {
+    }
+  };
+  setTimeout(syncMos, 15e3);
+  setInterval(syncMos, 2 * 6e4);
+  OS.mosOpen = (tab) => OS.open("mosapp", null, { tab });
 })();
 </script>
 
