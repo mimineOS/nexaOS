@@ -34956,14 +34956,14 @@ body.pcst #stBtn{display:grid}
     const W = document.createElement("div");
     W.className = "x17n";
     root.appendChild(W);
-    let cur = S.ui && S.ui.x17p || "dash";
+    let cur = "home";
     const gate = () => {
       W.className = "x17n";
       W.innerHTML = '<div class="x17lock"><img src="'.concat(ICO.x17, '" alt=""><b>Réservé à l\'ADMIN</b><small>Connecte-toi au compte ADMIN dans le Xstore pour utiliser X17.</small><button>Ouvrir le Xstore</button></div>');
       W.querySelector("button").onclick = () => OS.open("xstore");
     };
     if (!isAdm()) return gate();
-    W.innerHTML = '<aside class="xs17"><div class="brand"><img src="'.concat(ICO.x17, '" alt=""><div><b>X17</b><small>').concat(E((XN2.cur() || {}).pseudo || "ADMIN"), ' · ADMIN</small></div><button class="xcl" data-cl aria-label="Fermer">✕</button></div>\n      <nav>').concat(X17S.map(([k, t, s, ic]) => '<button data-p="'.concat(k, '"><i>').concat(ic, "</i><span><b>").concat(t, "</b><small>").concat(s, '</small></span><em data-bd="').concat(k, '"></em></button>')).join(""), '</nav>\n      <div class="foot"><button data-p="#store">↗ Ouvrir le Xstore</button></div></aside>\n    <div class="scrim" data-cl></div>\n    <main class="mn17"><header><button class="hb" data-menu aria-label="Menu">☰</button><div><b id="x17t"></b><small id="x17s"></small></div></header><div class="ct" id="x17c"></div></main>');
+    W.innerHTML = '<aside class="xs17"><div class="brand"><img src="'.concat(ICO.x17, '" alt=""><div><b>X17</b><small>').concat(E((XN2.cur() || {}).pseudo || "ADMIN"), ' · ADMIN</small></div><button class="xcl" data-cl aria-label="Fermer">✕</button></div>\n      <nav>').concat(X17S.map(([k, t, s, ic]) => '<button data-p="'.concat(k, '"><i>').concat(ic, "</i><span><b>").concat(t, "</b><small>").concat(s, '</small></span><em data-bd="').concat(k, '"></em></button>')).join(""), '</nav>\n      <div class="foot"><button data-p="#store">↗ Ouvrir le Xstore</button></div></aside>\n    <div class="scrim" data-cl></div>\n    <main class="mn17"><header><button class="x17rt" data-bk aria-label="Retour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg><span>Retour</span></button><div><b id="x17t"></b><small id="x17s"></small></div><button class="xcl x17x" data-cl17 aria-label="Fermer">✕</button></header><div class="ct" id="x17c"></div></main>');
     const C = W.querySelector("#x17c");
     const badges = () => {
       try {
@@ -35013,9 +35013,26 @@ body.pcst #stBtn{display:grid}
       } catch (e) {
       }
       W.classList.remove("dr");
+      W.classList.add("x17one");
+      W.classList.toggle("x17home", k === "home");
+      if (k === "home") {
+        W.querySelector("#x17t").textContent = "X17";
+        W.querySelector("#x17s").textContent = ((XN2.cur() || {}).pseudo || "ADMIN") + " · administration";
+        C.innerHTML = "";
+        C.className = "ct";
+        try {
+          C.scrollTop = 0;
+        } catch (e) {
+        }
+        return home17();
+      }
       const it = X17S.find((x) => x[0] === k);
       W.querySelector("#x17t").textContent = it[1];
       W.querySelector("#x17s").textContent = it[2];
+      try {
+        C.scrollTop = 0;
+      } catch (e) {
+      }
       W.querySelectorAll("nav [data-p]").forEach((b) => b.classList.toggle("on", b.dataset.p === k));
       C.innerHTML = "";
       C.className = "ct";
@@ -35081,8 +35098,25 @@ body.pcst #stBtn{display:grid}
       };
       setTimeout(go, 150);
     };
+    const home17 = () => {
+      const G = [
+        ["Vue d'ensemble", [["dash", "#0a59f7", "#5ac8fa"], ["sysos", "#0d9488", "#5eead4"], ["upd", "#5e5ce6", "#bf5af2"]]],
+        ["Alertes et sécurité", [["fm", "#ff453a", "#ff9f0a"], ["crash", "#ff375f", "#ff6b9a"], ["cyq", "#ff9f0a", "#ffd60a"]]],
+        ["Applications et argent", [["admin", "#30d158", "#a4e786"], ["xmus", "#bf5af2", "#ff6bd6"], ["#wallet", "#ffb340", "#ff6a3d"], ["#xnet", "#0a84ff", "#30d1d1"], ["#store", "#00b3ff", "#4f5bff"]]],
+        ["Systèmes et appareils", [["xsrv", "#64748b", "#94a3b8"], ["xboot", "#ef4444", "#f97316"], ["rs", "#7c3aed", "#22d3ee"], ["beta", "#8b5cff", "#1fe0a8"]]],
+        ["ColyneAI", [["cyai", "#22c55e", "#06b6d4"]]],
+        ["Règles", [["xpol", "#475569", "#0ea5e9"]]]
+      ];
+      const INFO2 = (k) => k === "#store" ? ["#store", "Xstore", "Ouvre le Xstore", XI('<path d="M5 8h14l-1 12H6z"/><path d="M9 8a3 3 0 0 1 6 0"/>')] : X17S.find((x) => x[0] === k);
+      C.innerHTML = '<div class="x17hm">' + G.map(([t, L]) => "<section><h3>".concat(t, '</h3><div class="x17gr">').concat(L.map(([k, a, b]) => {
+        const it = INFO2(k);
+        if (!it) return "";
+        return '<button class="x17cd" data-xg="'.concat(k, '" style="--xca:').concat(a, ";--xcb:").concat(b, '"><i>').concat(it[3], "</i><b>").concat(it[1], "</b><small>").concat(it[2], '</small><em data-bd="').concat(k, '"></em></button>');
+      }).join(""), "</div></section>")).join("") + "</div>";
+      badges();
+    };
     const dash = async () => {
-      C.innerHTML = '<div class="db"><div class="dst"></div><div class="dcol"><div class="bx"><h4>Alertes FM</h4><div class="dl2" id="dfm"><div class="em">Chargement…</div></div></div><div class="bx"><h4>Appareils récents</h4><div class="dl2" id="ddv"><div class="em">Chargement…</div></div></div><div class="bx"><h4>Actions rapides</h4><div class="qa">\n      <button data-go="fm">⚠️ Nouvelle alerte FM</button><button data-go="admin">✅ Demandes à valider</button><button data-go="xsrv">🔔 Notifier les appareils</button><button data-go="xpol">📄 Envoyer les politiques</button><button data-go="xboot">🎬 Animation de démarrage</button><button data-go="#wallet">💳 Xwallet ADMIN</button></div></div></div></div>';
+      C.innerHTML = '<div class="db"><div class="dst"></div><div class="dcol"><div class="bx"><h4>Alertes FM</h4><div class="dl2" id="dfm"><div class="em">Chargement…</div></div></div><div class="bx"><h4>Appareils récents</h4><div class="dl2" id="ddv"><div class="em">Chargement…</div></div></div><div class="bx"><h4>Actions rapides</h4><div class="qa">\n      <button data-xg="fm">⚠️ Nouvelle alerte FM</button><button data-xg="admin">✅ Demandes à valider</button><button data-xg="xsrv">🔔 Notifier les appareils</button><button data-xg="xpol">📄 Envoyer les politiques</button><button data-xg="xboot">🎬 Animation de démarrage</button><button data-xg="#wallet">💳 Xwallet ADMIN</button></div></div></div></div>';
       const st = C.querySelector(".dst");
       const n = (S.store.queue || []).length;
       let apps = 0;
@@ -35095,16 +35129,28 @@ body.pcst #stBtn{display:grid}
       const D = Object.entries(U || {}).map(([k, v]) => Object.assign({ k }, v || {})).sort((a, b) => (b.last || 0) - (a.last || 0));
       const on = D.filter((d) => Date.now() - (d.last || 0) < 36e5).length;
       const FA = Object.values(F || {}).filter((a) => a && a.id);
-      st.innerHTML = [["admin", n, "Demandes en attente", n ? "#ff9f0a" : ""], ["xsrv", D.length, "Appareils"], ["xsrv", on, "En ligne (1 h)", "#30d158"], ["fm", FA.filter((a) => a.on).length, "Alertes FM actives", "#ff453a"], ["admin", apps, "Apps publiées"]].map(([g, v, t, c]) => '<button class="sc2" data-go="'.concat(g, '"><b style="').concat(c ? "color:" + c : "", '">').concat(v, "</b><small>").concat(t, "</small></button>")).join("");
+      st.innerHTML = [["admin", n, "Demandes en attente", n ? "#ff9f0a" : ""], ["xsrv", D.length, "Appareils"], ["xsrv", on, "En ligne (1 h)", "#30d158"], ["fm", FA.filter((a) => a.on).length, "Alertes FM actives", "#ff453a"], ["admin", apps, "Apps publiées"]].map(([g, v, t, c]) => '<button class="sc2" data-xg="'.concat(g, '"><b style="').concat(c ? "color:" + c : "", '">').concat(v, "</b><small>").concat(t, "</small></button>")).join("");
       C.querySelector("#dfm").innerHTML = FA.sort((a, b) => (b.t || 0) - (a.t || 0)).slice(0, 6).map((a) => {
         const lv = LV[a.lvl] || LV[1];
-        return '<button class="r" data-go="fm"><i style="background:'.concat(lv.c, '"></i><span><b>').concat(E(a.title), "</b><small>").concat(a.on ? "Active" : "Désactivée", " · ").concat(trgTxt(a), "</small></span></button>");
+        return '<button class="r" data-xg="fm"><i style="background:'.concat(lv.c, '"></i><span><b>').concat(E(a.title), "</b><small>").concat(a.on ? "Active" : "Désactivée", " · ").concat(trgTxt(a), "</small></span></button>");
       }).join("") || '<div class="em">Aucune alerte</div>';
-      C.querySelector("#ddv").innerHTML = D.slice(0, 6).map((d) => '<button class="r" data-go="xsrv"><span>'.concat(d.desk ? "🖥" : "📱", "</span><span><b>").concat(E(d.name || d.dev || "Appareil"), "</b><small>").concat(E(d.dev || ""), " · vu ").concat(d.last ? ago(d.last) : "jamais", "</small></span>").concat(Date.now() - (d.last || 0) < 36e5 ? '<em class="live"></em>' : "", "</button>")).join("") || '<div class="em">Aucun appareil</div>';
+      C.querySelector("#ddv").innerHTML = D.slice(0, 6).map((d) => '<button class="r" data-xg="xsrv"><span>'.concat(d.desk ? "🖥" : "📱", "</span><span><b>").concat(E(d.name || d.dev || "Appareil"), "</b><small>").concat(E(d.dev || ""), " · vu ").concat(d.last ? ago(d.last) : "jamais", "</small></span>").concat(Date.now() - (d.last || 0) < 36e5 ? '<em class="live"></em>' : "", "</button>")).join("") || '<div class="em">Aucun appareil</div>';
       badges();
     };
     W.addEventListener("click", (e) => {
       const T = (x) => e.target.closest(x);
+      if (T("[data-bk]")) {
+        open("home");
+        return;
+      }
+      if (T("[data-cl17]")) {
+        try {
+          const o = OS.isOpen("x17");
+          if (o) OS.kill(o);
+        } catch (x) {
+        }
+        return;
+      }
       if (T("[data-menu]")) {
         W.classList.add("dr");
         return;
@@ -35115,8 +35161,8 @@ body.pcst #stBtn{display:grid}
       }
       const p = T("nav [data-p],.foot [data-p]");
       if (p) return open(p.dataset.p);
-      const g = T("[data-go]");
-      if (g && !T(".fm2")) return open(g.dataset.go);
+      const g = T("[data-xg]");
+      if (g && !T(".fm2")) return open(g.dataset.xg);
     });
     let sx = null;
     W.addEventListener("touchstart", (e) => {
@@ -35129,7 +35175,7 @@ body.pcst #stBtn{display:grid}
         sx = null;
       }
     }, { passive: true });
-    open(X17S.some((x) => x[0] === cur) ? cur : "dash");
+    open("home");
     try {
       XN2._sync().then(() => {
         badges();
@@ -62699,6 +62745,33 @@ body.lite .spkb>.spkr{animation:none}
 .u3t button{border:0;border-radius:11px;padding:8px 12px;font:inherit;font-weight:800;font-size:13px;background:rgba(128,128,128,.14);color:inherit;cursor:pointer}
 .u3t button.on{background:#0a59f7;color:#fff}
 .u3b{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;font-weight:900;color:#fff;flex:none}
+.u3b11{background:linear-gradient(135deg,#0a59f7,#1fe0a8)}
+.u3b10{background:linear-gradient(135deg,#0d9488,#5eead4)}
+.u3bnx{background:linear-gradient(135deg,#8b5cff,#1fe0a8)}
+.x17n.x17one .xs17,.x17n.x17one .scrim,.x17n.x17one .hb{display:none!important}
+.x17n.x17one{grid-template-columns:1fr!important;display:block!important}
+.x17n.x17one .mn17{width:100%!important;margin:0!important;left:0!important;position:relative}
+.x17n .mn17 header{display:flex!important;flex-direction:row!important;align-items:center;gap:12px}
+.x17n .mn17 header>div{flex:1;min-width:0}
+.x17rt{display:none;align-items:center;gap:4px;border:0;border-radius:14px;padding:9px 14px 9px 9px;background:rgba(128,128,128,.16);color:inherit;font:inherit;font-weight:800;font-size:14px;cursor:pointer;flex:none}
+.x17rt svg{width:20px;height:20px}
+.x17n.x17one:not(.x17home) .x17rt{display:inline-flex}
+.x17x{display:none}
+.x17n.x17one .x17x{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;border:0;background:rgba(128,128,128,.16);color:inherit;font-size:15px;cursor:pointer;flex:none}
+.x17hm{display:grid;gap:22px;padding:4px 0 30px}
+.x17hm h3{margin:0 0 10px;font-size:13px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;opacity:.6}
+.x17gr{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.x17cd{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-height:128px;padding:16px;border:0;border-radius:22px;background:linear-gradient(135deg,var(--xca),var(--xcb));color:#fff;font:inherit;text-align:left;cursor:pointer;overflow:hidden;box-shadow:0 10px 26px -10px var(--xca);transition:transform .2s}
+.x17cd:hover{transform:translateY(-2px)}
+.x17cd:active{transform:scale(.97)}
+.x17cd:after{content:'';position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.14)}
+.x17cd i{width:40px;height:40px;border-radius:13px;background:rgba(255,255,255,.22);display:grid;place-items:center;margin-bottom:auto}
+.x17cd i svg{width:22px;height:22px}
+.x17cd b{font-size:15.5px;line-height:1.2;margin-top:12px}
+.x17cd small{font-size:12px;opacity:.85;line-height:1.3}
+.x17cd em{position:absolute;top:12px;right:12px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#fff;color:#111;font-style:normal;font-size:12px;font-weight:900;display:grid;place-items:center;z-index:1}
+.x17cd em:empty{display:none}
+@media (max-width:520px){.x17gr{grid-template-columns:repeat(2,minmax(0,1fr))}.x17cd{min-height:118px;padding:14px}}
 </style>
 <script>(function() {
   const hasHtml = async (id) => {
@@ -63267,7 +63340,7 @@ body.lite .spkb>.spkr{animation:none}
         const m = Math.round((Date.now() - (t || 0)) / 6e4);
         return m < 2 ? "à l'instant" : m < 60 ? "il y a " + m + " min" : m < 1440 ? "il y a " + Math.round(m / 60) + " h" : "il y a " + Math.round(m / 1440) + " j";
       };
-      C.querySelector("#u3L").innerHTML = R.length ? R.map((x) => '<div class="rs7r"><span class="u3b u3b'.concat(x.os === "10" ? "10" : x.os === "nexa" ? "nx" : "11", '">').concat(x.os === "10" ? "10" : x.os === "nexa" ? "β" : "11", "</span><div><b>").concat(esc(x.name || "Appareil"), "</b><small>").concat(esc(G[x.os] || x.os || "?")).concat(x.acc ? " · " + esc(x.acc) : "", " · ").concat(ago(x.t), "</small></div></div>")).join("") : '<div class="rs7h">Aucun appareil pour le moment.</div>';
+      C.querySelector("#u3L").innerHTML = R.length ? R.map((x) => '<div class="rs7r"><span class="u3b '.concat(x.os === "10" ? "u3b10" : x.os === "nexa" ? "u3bnx" : "u3b11", '">').concat(x.os === "10" ? "10" : x.os === "nexa" ? "β" : "11", "</span><div><b>").concat(esc(x.name || "Appareil"), "</b><small>").concat(esc(G[x.os] || x.os || "?")).concat(x.acc ? " · " + esc(x.acc) : "", " · ").concat(ago(x.t), "</small></div></div>")).join("") : '<div class="rs7h">Aucun appareil pour le moment.</div>';
     };
     C.querySelector("#u3T").onclick = (e) => {
       const b = e.target.closest("[data-u3]");
