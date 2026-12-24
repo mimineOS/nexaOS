@@ -1,0 +1,15 @@
+nexaOS 11 (version bêta) — construit à partir de modestOS 11 v54
+
+Comment l'utiliser
+1. Dans modestOS, connecte-toi avec le compte ADMIN.
+2. Ouvre X17 › Programme bêta › « Envoyer un fichier nexaOS » et choisis index.html (ce dossier).
+3. Les appareils font leur demande dans Paramètres › Mise à jour › Programme bêta.
+   Tu acceptes ou refuses dans X17 › Programme bêta.
+4. Un appareil accepté télécharge nexaOS depuis le serveur, envoie ses données (chiffrées) et redémarre sur nexaOS.
+5. Pour revenir : dans nexaOS, Paramètres › Mise à jour › Programme bêta › « Quitter le programme bêta ».
+
+Pas besoin d'héberger nexaOS : il passe par le serveur modestOS (Firebase) et démarre à l'intérieur de modestOS.
+Même serveur, mêmes comptes, mêmes messages que modestOS : tout reste compatible.
+Pour une nouvelle version de nexaOS : renvoie le nouveau index.html dans X17, les appareils en bêta reçoivent « Mettre à jour nexaOS ».
+
+Fichiers : index.html (le système), nexaOS-11.png (image), icon-192.png / icon-512.png (icônes).
