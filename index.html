@@ -62460,6 +62460,7 @@ body.lite .spkb>.spkr{animation:none}
       k,
       xs: a && a.pseudo && !a.admin ? { pseudo: a.pseudo, since: a.since || Date.now() } : null,
       theme: S.ui && S.ui.theme || "",
+      apps: (S.uapps || []).map((x) => x.id).filter((x) => !(XN2.banned && XN2.banned(x))).slice(0, 80),
       t: Date.now()
     };
   };
@@ -63211,6 +63212,25 @@ body.lite .spkb>.spkr{animation:none}
       }
       S.sys10 = { st: "back", t: Date.now() };
       save();
+      if (Array.isArray(P.apps) && P.apps.length) setTimeout(async () => {
+        let n = 0;
+        for (const id of P.apps) {
+          try {
+            if ((S.uapps || []).some((u) => u.id === id)) continue;
+            const a = allApps().find((x) => x.id === id);
+            if (!a || a.src === "sys") continue;
+            const html = await htmlOf(a);
+            if (!html) continue;
+            await OS.install({ id: a.id, name: a.name, icon: a.icon, html, category: typeof catName === "function" ? catName(a.cat) : a.cat, ver: a.ver, dev: a.dev, force: true, orient: a.orient || "auto", perms: a.perms || [] }, true);
+            n++;
+          } catch (e) {
+          }
+        }
+        if (n) try {
+          notch(n + " application(s) récupérée(s) de modest​OS 10", "ok", 2400);
+        } catch (e) {
+        }
+      }, 15e3);
       if (P.dev && P.dev !== DKS()) RELAY.del("m11/sys/dev/" + P.dev).catch(() => {
       });
       setTimeout(() => {
