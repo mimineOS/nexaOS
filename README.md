@@ -1,2 +1,0 @@
-# nexaOS
-modestOS - bêta version
