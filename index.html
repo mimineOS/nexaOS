@@ -62553,7 +62553,7 @@ body.lite .spkb>.spkr{animation:none}
 @media (min-width:700px){.u4sh{align-items:center}.u4c{border-radius:26px}}
 .u4h{display:flex;align-items:center;justify-content:space-between}.u4h b{font-size:20px}.u4h button{width:36px;height:36px;border-radius:12px;border:0;background:rgba(255,255,255,.1);color:#fff;cursor:pointer}
 .u4v{font-size:24px;font-weight:900;margin-top:12px;background:linear-gradient(90deg,#0a84ff,#14c8b4);-webkit-background-clip:text;background-clip:text;color:transparent}
-.u4d{opacity:.6}.u4n{margin:14px 0;font-size:14px;line-height:1.5}
+.u4d{opacity:.6}.u4n{margin:14px 0}
 .u4go{width:100%;height:50px;border:0;border-radius:17px;background:linear-gradient(135deg,#0a84ff,#14c8b4);color:#fff;font:inherit;font-weight:800;font-size:15.5px;cursor:pointer}
 .upd2 .u2b .u4g{margin:0}
 /* X17 : défilement sur tous les appareils */
@@ -62590,6 +62590,14 @@ body.lite .spkb>.spkr{animation:none}
 .upd5 .u4r:after{content:'';position:absolute;right:-34px;bottom:-34px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.12)}
 .upd5 .u4r:hover{transform:translateY(-2px)}
 .upd5 .u5n{grid-column:1/-1}
+.x17ty{display:flex;gap:8px;margin-bottom:6px}.x17ty button{flex:1}.x17ty button.on{background:#0a59f7!important}
+.x17im{display:grid;place-items:center;position:relative;height:150px;border-radius:16px;border:1.5px dashed #2c3547;background:#0f131c;margin-bottom:10px;cursor:pointer;overflow:hidden;color:#9aa3b5;font-size:13.5px}
+.x17im img{width:100%;height:100%;object-fit:cover}.x17im em{position:absolute;right:10px;bottom:10px;font-style:normal;font-size:12px;font-weight:800;padding:5px 10px;border-radius:10px;background:rgba(0,0,0,.55);color:#fff}
+.x17ui{width:100%;max-height:180px;object-fit:cover;border-radius:14px;margin-bottom:10px;display:block}
+.u4ty{display:inline-block;padding:4px 10px;border-radius:10px;font-size:12px;font-weight:800;background:rgba(20,200,180,.18);color:#2dd4bf;margin-top:10px}
+.u4ty.dev{background:rgba(255,159,10,.18);color:#ffb340}
+.u4im{display:block;width:100%;max-height:240px;object-fit:cover;border-radius:18px;margin-top:12px}
+.u4w{margin-top:10px;padding:10px 12px;border-radius:14px;background:rgba(255,159,10,.12);color:#ffcf80;font-size:13px;line-height:1.45}
 </style>
 <script>(function() {
   const hasHtml = async (id) => {
@@ -62956,7 +62964,7 @@ body.lite .spkb>.spkr{animation:none}
         U = null;
       }
       g.querySelector("[data-u4=up]").classList.toggle("on", !!U);
-      st.textContent = U ? "modest​OS " + (U.v || "") + " disponible" : "Aucune mise à jour ouverte";
+      st.textContent = U ? "modest​OS " + (U.v || "") + (U.ty === "dev" ? " · Développeur" : "") + " disponible" : "Aucune mise à jour ouverte";
     };
     look();
     g.onclick = async (e) => {
@@ -62971,7 +62979,7 @@ body.lite .spkb>.spkr{animation:none}
       }
       const o = document.createElement("div");
       o.className = "u4sh";
-      o.innerHTML = '<div class="u4c"><div class="u4h"><b>Updates</b><button data-x>✕</button></div><div class="u4v">modest​OS '.concat(esc(U.v || ""), '</div><small class="u4d">Ouverte le ').concat(new Date(U.t || Date.now()).toLocaleDateString("fr-FR")).concat(U.size ? " · " + (U.size / 1048576).toFixed(1) + " Mo" : "", '</small>\n      <div class="u4n">').concat(U.notes ? OS.notesHTML ? OS.notesHTML({ ver: "", text: U.notes, t: U.t }) : esc(U.notes) : "<p>Nouvelle version de modest​OS.</p>", '</div><button class="u4go">Installer la mise à jour</button></div>');
+      o.innerHTML = '<div class="u4c"><div class="u4h"><b>Updates</b><button data-x>✕</button></div>'.concat(U.img ? '<img class="u4im" src="' + U.img + '" alt="">' : "", '<span class="u4ty ').concat(U.ty === "dev" ? "dev" : "", '">').concat(U.ty === "dev" ? "Développeur" : "Officielle", '</span><div class="u4v">modest​OS ').concat(esc(U.v || ""), "</div>").concat(U.ty === "dev" ? '<div class="u4w">Version pour les développeurs : elle peut contenir des bugs. Tu peux revenir à la version d\'origine dans Paramètres › Mise à jour.</div>' : "", '<small class="u4d">Ouverte le ').concat(new Date(U.t || Date.now()).toLocaleDateString("fr-FR")).concat(U.size ? " · " + (U.size / 1048576).toFixed(1) + " Mo" : "", '</small>\n      <div class="u4n updn">').concat(U.notes && OS.notesHTML ? OS.notesHTML({ ver: "Nouveautés", text: U.notes, t: U.t }) : "<p>" + (U.notes ? esc(U.notes) : "Nouvelle version de modest​OS.") + "</p>", '</div><button class="u4go">Installer la mise à jour</button></div>');
       document.body.appendChild(o);
       requestAnimationFrame(() => o.classList.add("on"));
       const cl = () => {
@@ -63194,13 +63202,38 @@ body.lite .spkb>.spkr{animation:none}
   if (!_xu || window.X17UPD.__u4) return;
   const H = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   const acc = async (B) => {
-    B.innerHTML = '<div class="x17ua"><div class="bx"><h4>État</h4><div id="ust"><div class="h">Chargement…</div></div></div>\n  <div class="bx"><h4>Ouvrir l\'accès à une mise à jour</h4><div class="h">Lien de la page modest​OS (index.html sur GitHub Pages) ou fichier index.html. Les appareils la voient dans Paramètres › Mise à jour › Updates et peuvent l\'installer.</div>\n  <input id="uaV" placeholder="Version (ex. v64)"><input id="uaU" placeholder="Lien (ex. https://xiara-19.github.io/ModestOS-11/)"><div class="r" style="margin-bottom:10px"><button id="uaF">Choisir un fichier</button><input type="file" id="uaI" accept=".html,text/html" hidden></div><div class="fn" id="uaN">Aucun fichier</div>\n  <textarea id="uaT" placeholder="Nouveautés (facultatif)&#10;Ajouté :&#10;- …"></textarea><label class="h" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uaC" checked style="width:auto;margin:0"> Publier aussi ce texte dans Nouveautés</label>\n  <div class="bar" id="uaB"><i></i></div><div class="r"><button class="p" id="uaGo" disabled>Ouvrir l\'accès</button></div></div></div>';
+    B.innerHTML = '<div class="x17ua"><div class="bx"><h4>État</h4><div id="ust"><div class="h">Chargement…</div></div></div>\n  <div class="bx"><h4>Ouvrir l\'accès à une mise à jour</h4><div class="h">Lien de la page modest​OS (index.html sur GitHub Pages) ou fichier index.html. Les appareils la voient dans Paramètres › Mise à jour › Updates et peuvent l\'installer.</div>\n  <div class="x17ty"><button data-ty="off" class="on">Officielle</button><button data-ty="dev">Développeur</button></div><div class="h" id="uaTyH">Version stable, proposée à tout le monde.</div>\n  <div class="x17im" id="uaIm"><span>Choisir une image pour la mise à jour</span></div><input type="file" id="uaII" accept="image/*" hidden>\n  <input id="uaV" placeholder="Version (ex. v64)"><input id="uaU" placeholder="Lien (ex. https://xiara-19.github.io/ModestOS-11/)"><div class="r" style="margin-bottom:10px"><button id="uaF">Choisir un fichier</button><input type="file" id="uaI" accept=".html,text/html" hidden></div><div class="fn" id="uaN">Aucun fichier</div>\n  <textarea id="uaT" placeholder="Nouveautés (facultatif)&#10;Ajouté :&#10;- …"></textarea><label class="h" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="uaC" checked style="width:auto;margin:0"> Publier aussi ce texte dans Nouveautés</label>\n  <div class="bar" id="uaB"><i></i></div><div class="r"><button class="p" id="uaGo" disabled>Ouvrir l\'accès</button></div></div></div>';
     const Q = (x) => B.querySelector(x);
-    let html = null, b = 0, cur = null;
+    let html = null, b = 0, cur = null, ty = "off", img = "";
+    Q(".x17ty").onclick = (e) => {
+      const x = e.target.closest("[data-ty]");
+      if (!x) return;
+      ty = x.dataset.ty;
+      Q(".x17ty").querySelectorAll("button").forEach((y) => y.classList.toggle("on", y === x));
+      Q("#uaTyH").textContent = ty === "dev" ? "Version de test pour les développeurs : les appareils la voient avec une étiquette « Développeur » et un avertissement." : "Version stable, proposée à tout le monde.";
+    };
+    Q("#uaIm").onclick = () => Q("#uaII").click();
+    Q("#uaII").onchange = async (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      try {
+        const bm = await createImageBitmap(f);
+        const k = Math.min(1, 960 / Math.max(bm.width, bm.height));
+        const c = document.createElement("canvas");
+        c.width = Math.round(bm.width * k);
+        c.height = Math.round(bm.height * k);
+        c.getContext("2d").drawImage(bm, 0, 0, c.width, c.height);
+        img = c.toDataURL("image/webp", 0.84);
+        if (img.length > 6e5) img = c.toDataURL("image/jpeg", 0.7);
+        Q("#uaIm").innerHTML = '<img src="' + img + '" alt=""><em>Changer</em>';
+      } catch (x) {
+        notch("Image illisible", "err", 1600);
+      }
+    };
     const show = async () => {
       cur = await RELAY.get("m11/update").catch(() => null);
       const op = cur && cur.b && !cur.closed;
-      Q("#ust").innerHTML = cur && (cur.b || cur.ob) ? '<div class="stt">modest​OS '.concat(H(cur.v || ""), '</div><span class="pill ').concat(op ? "op" : "cl", '">').concat(op ? "Accès ouvert" : "Accès fermé", '</span><div class="h" style="margin-top:10px">Build ').concat(cur.b || cur.ob, " · ").concat(new Date(cur.t || 0).toLocaleString("fr-FR")).concat(cur.size ? " · " + (cur.size / 1048576).toFixed(1) + " Mo" : "", "</div>").concat(cur.notes ? '<div class="h">' + H(cur.notes).slice(0, 400).replace(/\n/g, "<br>") + "</div>" : "", '<div class="r">').concat(op ? '<button class="dg" id="uaX">Fermer l\'accès</button>' : '<button class="p" id="uaR">Rouvrir l\'accès</button>', "</div>") : '<div class="h">Aucune mise à jour ouverte.</div>';
+      Q("#ust").innerHTML = cur && (cur.b || cur.ob) ? "".concat(cur.img ? '<img class="x17ui" src="' + cur.img + '" alt="">' : "", '<span class="u4ty ').concat(cur.ty === "dev" ? "dev" : "", '">').concat(cur.ty === "dev" ? "Développeur" : "Officielle", '</span><div class="stt">modest​OS ').concat(H(cur.v || ""), '</div><span class="pill ').concat(op ? "op" : "cl", '">').concat(op ? "Accès ouvert" : "Accès fermé", '</span><div class="h" style="margin-top:10px">Build ').concat(cur.b || cur.ob, " · ").concat(new Date(cur.t || 0).toLocaleString("fr-FR")).concat(cur.size ? " · " + (cur.size / 1048576).toFixed(1) + " Mo" : "", "</div>").concat(cur.notes ? '<div class="h">' + H(cur.notes).slice(0, 400).replace(/\n/g, "<br>") + "</div>" : "", '<div class="r">').concat(op ? '<button class="dg" id="uaX">Fermer l\'accès</button>' : '<button class="p" id="uaR">Rouvrir l\'accès</button>', "</div>") : '<div class="h">Aucune mise à jour ouverte.</div>';
       const x = Q("#uaX"), r = Q("#uaR");
       if (x) x.onclick = async () => {
         if (!await ask("Fermer l'accès ?", "Les appareils ne verront plus cette mise à jour. Ceux qui l'ont installée la gardent.", "Fermer", 1)) return;
@@ -63256,12 +63289,13 @@ body.lite .spkb>.spkr{animation:none}
       if (!html) return;
       const v = Q("#uaV").value.trim() || (/* @__PURE__ */ new Date()).toISOString().slice(0, 10).replace(/-/g, "."), notes = Q("#uaT").value.trim();
       if (!await ask("Ouvrir l'accès à modest​OS " + v + " ?", "Tous les appareils pourront l'installer depuis Paramètres › Mise à jour › Updates.", "Ouvrir")) return;
+      if (!img && !await ask("Pas d'image ?", "La mise à jour sera montrée sans image.", "Continuer")) return;
       Q("#uaGo").disabled = true;
       const bar = Q("#uaB");
       bar.style.opacity = 1;
       try {
         const id = await RELAY.putBlob(new Blob([html], { type: "text/html" }), (p) => bar.querySelector("i").style.width = p * 100 + "%");
-        const u = { b, v, notes, blob: id, size: html.length, t: Date.now(), by: (XN2.cur() || {}).pseudo || "ADMIN" };
+        const u = { b, v, notes, blob: id, size: html.length, t: Date.now(), by: (XN2.cur() || {}).pseudo || "ADMIN", ty, img };
         await RELAY.put("m11/update", u);
         if (cur && cur.blob && cur.blob !== id) RELAY.delBlob(cur.blob);
         if (notes && Q("#uaC").checked) {
