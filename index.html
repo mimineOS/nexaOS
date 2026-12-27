@@ -64243,10 +64243,14 @@ body.lite .spkb>.spkr{animation:none}
       await wait(700);
       window.__m11rb && window.__m11rb(), location.reload();
     };
-    const reboot = () => confirm("REBOOT", "Tout sera effacé de cet appareil : compte, applications installées, réglages et fichiers. L'appareil repart sur l'assistant de configuration.", "Oui, tout effacer", async () => {
+    const reboot = () => confirm("REBOOT", "Tout sera effacé de cet appareil : compte, applications installées, réglages et fichiers. Au redémarrage, le XSP (Xiara Security Pass) demandera le mot de passe du compte actuel.", "Oui, tout effacer", async () => {
       busy = true;
       draw('<div class="rct">Réinitialisation…</div>', []);
       await bar(1600);
+      try {
+        if (S.profile && S.profile.pw) localStorage.setItem("m11_xsp", JSON.stringify({ mid: S.profile.mid || "", first: S.profile.first || "", pw: S.profile.pw, t: Date.now() }));
+      } catch (e) {
+      }
       try {
         localStorage.removeItem(LS);
       } catch (e) {
@@ -65260,6 +65264,825 @@ body.lite .spkb>.spkr{animation:none}
     } catch (e) {
     }
   };
+})();
+</script>
+
+<style>
+/* ===== v66 : nouvelle configuration (thème clair, boutons bleu-vert) ===== */
+#su9{position:fixed;inset:0;z-index:2147480000;background:#fff;color:#111418;font-family:inherit;overflow:hidden;-webkit-user-select:none;user-select:none}
+#su9 .sp{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(64px + env(safe-area-inset-top)) 24px calc(26px + env(safe-area-inset-bottom));box-sizing:border-box;overflow-y:auto;opacity:0;transform:translateX(30px);transition:opacity .32s,transform .32s;pointer-events:none}
+#su9 .sp.on{opacity:1;transform:none;pointer-events:auto}
+#su9 .sp.out{transform:translateX(-30px)}
+#su9 .sbk{position:fixed;left:16px;top:calc(16px + env(safe-area-inset-top));z-index:5;width:44px;height:44px;border-radius:50%;border:0;background:#f1f3f5;color:#111;display:grid;place-items:center;cursor:pointer}
+#su9 .sbk svg{width:22px;height:22px}
+#su9 .sw{width:100%;max-width:460px;display:flex;flex-direction:column;flex:1;min-height:0}
+#su9 h1{font-size:28px;font-weight:800;margin:6px 0 6px;letter-spacing:-.3px}
+#su9 .sub{color:#5b6470;font-size:15px;line-height:1.45;margin:0 0 18px}
+#su9 .grow{flex:1}
+#su9 .go{width:100%;height:54px;border:0;border-radius:27px;background:linear-gradient(135deg,#0d9488,#14c8b4);color:#fff;font:inherit;font-size:16.5px;font-weight:800;cursor:pointer;box-shadow:0 8px 24px rgba(20,200,180,.28);transition:opacity .2s,transform .12s;flex:none}
+#su9 .go:active{transform:scale(.98)}#su9 .go:disabled{opacity:.38;box-shadow:none}
+#su9 .go2{width:100%;height:50px;border:0;border-radius:25px;background:#eef7f6;color:#0b7f74;font:inherit;font-size:15.5px;font-weight:800;cursor:pointer;margin-top:10px;flex:none}
+#su9 .lnk{background:none;border:0;color:#0a6cff;font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:12px;align-self:center}
+#su9 input.f{width:100%;box-sizing:border-box;height:54px;border-radius:16px;border:1.5px solid #e3e7ea;background:#f7f9fa;color:#111;font:inherit;font-size:16px;padding:0 16px;margin-bottom:12px;outline:none;-webkit-user-select:text;user-select:text}
+#su9 input.f:focus{border-color:#14c8b4;background:#fff}
+#su9 .err{color:#d0302a;font-size:13.5px;min-height:18px;margin:-4px 2px 8px}
+#su9 .ok{color:#0b7f74}
+/* accueil */
+#su9 .wimg{width:min(62vw,300px);aspect-ratio:1;border-radius:34px;object-fit:cover;box-shadow:0 18px 50px rgba(13,148,136,.25);margin-top:10px}
+#su9 .hw{width:100%;max-width:520px;height:150px;margin:auto 0}
+#su9 .hw text{font-family:'Snell Roundhand','Segoe Script','Brush Script MT','Lucida Handwriting','URW Chancery L',cursive;font-size:96px;fill:transparent;stroke:#0d9488;stroke-width:1.6;stroke-dasharray:1600;stroke-dashoffset:1600}
+#su9 .hw text.dr{animation:su9w 2.4s ease forwards}
+@keyframes su9w{70%{stroke-dashoffset:0;fill:transparent}100%{stroke-dashoffset:0;fill:#0f172a;stroke:transparent}}
+#su9 .em{position:absolute;left:0;right:0;bottom:calc(92px + env(safe-area-inset-bottom));text-align:center}
+#su9 .em button{background:none;border:0;color:#d0302a;font:inherit;font-weight:700;font-size:14px;cursor:pointer;padding:8px}
+/* roue */
+#su9 .wh{position:relative;width:100%;height:260px;overflow:hidden;touch-action:none;cursor:grab;margin:10px 0}
+#su9 .wh:before{content:'';position:absolute;left:0;right:0;top:50%;height:52px;transform:translateY(-50%);border-radius:16px;background:#eefaf8;pointer-events:none}
+#su9 .wh:after{content:'';position:absolute;inset:0;background:linear-gradient(#fff,rgba(255,255,255,0) 32%,rgba(255,255,255,0) 68%,#fff);pointer-events:none}
+#su9 .wh i{position:absolute;left:0;right:0;top:50%;height:52px;margin-top:-26px;display:flex;align-items:center;justify-content:center;font-style:normal;font-size:19px;color:#6b7480;font-weight:600;will-change:transform}
+#su9 .wh i.c{color:#0b7f74;font-weight:800}
+#su9 .whs{display:flex;gap:6px;width:100%}#su9 .whs .wh{flex:1}
+/* conditions */
+#su9 .mlogo{width:min(64vw,260px);filter:invert(1);mix-blend-mode:multiply;margin:10px 0 6px}
+#su9 .cd{width:100%;box-sizing:border-box;text-align:left;border:1.5px solid #e6eaec;background:#fafbfb;border-radius:20px;padding:16px;margin-bottom:12px;cursor:pointer;font:inherit;color:inherit}
+#su9 .cd b{display:block;font-size:16px;margin-bottom:4px}#su9 .cd small{color:#5b6470;font-size:13.5px;line-height:1.45;display:block}
+#su9 .cd em{font-style:normal;color:#0b7f74;font-weight:800;font-size:13px;display:block;margin-top:8px}
+#su9 label.ck{display:flex;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.4;margin:6px 0 10px;cursor:pointer}
+#su9 label.ck input{width:22px;height:22px;accent-color:#14c8b4;flex:none;margin-top:1px}
+#su9 .sh9{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.35);display:flex;align-items:flex-end;justify-content:center}
+#su9 .sh9 div{width:min(560px,100%);max-height:80vh;overflow:auto;background:#fff;border-radius:24px 24px 0 0;padding:22px 20px calc(24px + env(safe-area-inset-bottom));box-sizing:border-box;-webkit-user-select:text;user-select:text}
+#su9 .sh9 h3{margin:0 0 10px}#su9 .sh9 p{color:#3b4350;line-height:1.55;font-size:14.5px}
+/* réseau */
+#su9 .wifi{width:150px;height:150px;margin:auto;position:relative}
+#su9 .wifi svg{width:100%;height:100%}
+#su9 .wifi.off .x{opacity:1}#su9 .wifi .x{opacity:0;transition:opacity .3s}
+#su9 .wifi.on path{stroke:#14c8b4}
+/* choix */
+#su9 .ch{display:flex;gap:14px;align-items:center;width:100%;box-sizing:border-box;border:1.5px solid #e6eaec;background:#fff;border-radius:22px;padding:18px;margin-bottom:12px;cursor:pointer;font:inherit;color:inherit;text-align:left}
+#su9 .ch i{width:48px;height:48px;border-radius:15px;background:linear-gradient(135deg,#0d9488,#14c8b4);display:grid;place-items:center;flex:none}
+#su9 .ch i svg{width:24px;height:24px}
+#su9 .ch b{display:block;font-size:16.5px}#su9 .ch small{color:#5b6470;font-size:13.5px}
+#su9 .mailr{display:flex;align-items:center;gap:8px}#su9 .mailr input{flex:1;margin:0}#su9 .mailr span{color:#5b6470;font-weight:700;white-space:nowrap}
+/* partage Xmail */
+#su9 .shr{display:flex;align-items:center;justify-content:center;gap:16px;margin:20px 0}
+#su9 .shr span{width:64px;height:64px;border-radius:18px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:22px}
+#su9 .shl{background:#f7f9fa;border-radius:18px;padding:14px 16px;font-size:14px;line-height:1.7;color:#3b4350}
+/* fin */
+#su9 .big{width:110px;height:110px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#14c8b4);display:grid;place-items:center;margin:auto;box-shadow:0 16px 40px rgba(20,200,180,.35)}
+#su9 .big svg{width:56px;height:56px}
+#su9 .wht{position:fixed;inset:0;background:#fff;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;opacity:0;transition:opacity .6s;text-align:center;padding:24px}
+#su9 .wht.on{opacity:1}
+/* clavier d'urgence */
+#su9 .dsp{font-size:34px;font-weight:700;letter-spacing:3px;min-height:44px;text-align:center;margin:10px 0 18px;font-variant-numeric:tabular-nums}
+#su9 .kp{display:grid;grid-template-columns:repeat(3,76px);gap:16px;justify-content:center}
+#su9 .kp button{width:76px;height:76px;border-radius:50%;border:0;box-shadow:none!important;background:#f1f3f5;font:inherit;font-size:28px;font-weight:600;color:#111;cursor:pointer}
+#su9 .kp button:active{background:#dff5f2}
+#su9 .call{width:76px;height:76px;border-radius:50%;border:0;background:#30c25a;margin:18px auto 0;display:grid;place-items:center;cursor:pointer}
+#su9 .call svg{width:32px;height:32px}
+#su9 .xsp{width:84px;height:84px;border-radius:24px;background:linear-gradient(135deg,#0f172a,#0d9488);display:grid;place-items:center;margin:6px auto 14px;color:#fff;font-weight:900;font-size:22px;letter-spacing:1px}
+@media (min-width:900px){#su9 .wimg{width:280px}#su9 h1{font-size:32px}}
+</style>
+<script>(() => {
+  const IMG = "data:image/webp;base64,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", MLOGO = "data:image/webp;base64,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";
+  const W = (x) => new Promise((r) => setTimeout(r, x));
+  const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const MOS = "modest​OS";
+  const IC = {
+    back: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>',
+    user: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+    plus: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+    ok: '<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    tel: '<svg viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1z"/></svg>'
+  };
+  const LANGS = [["en", "English", "Anglais"], ["fr", "Français", "Français"], ["ru", "Русский", "Russe"], ["es", "Español", "Espagnol"]];
+  const HELLO = ["Bonjour", "Hello", "Hola", "Привет"];
+  const MO = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const wheel = (el, items, start, onCh, loop = true) => {
+    const N = items.length;
+    let p = start || 0, v = 0, drag = null, raf = 0;
+    const ROW = 52;
+    el.innerHTML = "";
+    const R = [];
+    for (let k = -4; k <= 4; k++) {
+      const i = document.createElement("i");
+      el.appendChild(i);
+      R.push([k, i]);
+    }
+    const idx = (x) => loop ? (Math.round(x) % N + N) % N : Math.max(0, Math.min(N - 1, Math.round(x)));
+    const draw = () => {
+      const base = Math.round(p), fr = p - base;
+      R.forEach(([k, i]) => {
+        let n = base + k;
+        const d = k - fr;
+        if (!loop && (n < 0 || n >= N)) {
+          i.textContent = "";
+          return;
+        }
+        i.textContent = items[(n % N + N) % N];
+        const a = Math.abs(d);
+        i.style.transform = "translateY(".concat(d * ROW, "px) scale(").concat(Math.max(0.72, 1.28 - a * 0.28), ")");
+        i.style.opacity = Math.max(0, 1 - a * 0.28);
+        i.classList.toggle("c", a < 0.5);
+      });
+    };
+    const settle = () => {
+      cancelAnimationFrame(raf);
+      const st = () => {
+        if (Math.abs(v) > 2e-3) {
+          p += v;
+          v *= 0.92;
+          if (!loop) p = Math.max(-0.3, Math.min(N - 0.7, p));
+        } else {
+          const t = Math.round(p);
+          p += (t - p) * 0.25;
+          if (Math.abs(t - p) < 2e-3) {
+            p = t;
+            draw();
+            onCh && onCh(idx(p));
+            return;
+          }
+        }
+        draw();
+        raf = requestAnimationFrame(st);
+      };
+      st();
+    };
+    el.addEventListener("pointerdown", (e) => {
+      cancelAnimationFrame(raf);
+      drag = { y: e.clientY, p, t: Date.now(), ly: e.clientY };
+      v = 0;
+      try {
+        el.setPointerCapture(e.pointerId);
+      } catch (_) {
+      }
+    });
+    el.addEventListener("pointermove", (e) => {
+      if (!drag) return;
+      const dy = e.clientY - drag.y;
+      p = drag.p - dy / ROW;
+      if (!loop) p = Math.max(-0.4, Math.min(N - 0.6, p));
+      v = -(e.clientY - drag.ly) / ROW * 0.9;
+      drag.ly = e.clientY;
+      draw();
+    });
+    const up = (e) => {
+      if (!drag) return;
+      const moved = Math.abs(e.clientY - drag.y);
+      if (moved < 6) {
+        const r = el.getBoundingClientRect();
+        const off = Math.round((e.clientY - (r.top + r.height / 2)) / ROW);
+        p += off;
+        v = 0;
+      }
+      drag = null;
+      settle();
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("wheel", (e) => {
+      e.preventDefault();
+      v = 0;
+      p += Math.sign(e.deltaY) * 1;
+      settle();
+    }, { passive: false });
+    draw();
+    return { get: () => idx(p), set: (i) => {
+      p = i;
+      draw();
+    } };
+  };
+  const run = () => {
+    if (document.getElementById("su9")) return;
+    const o = document.createElement("div");
+    o.id = "su9";
+    document.body.appendChild(o);
+    const D = { lang: S.ui && S.ui.lang || "fr", first: "", last: "", user: "", pw: "", share: true, birth: null };
+    let stk = [], curP = null, admArm = 0, fromLogin = false, helloT = null;
+    const bk = document.createElement("button");
+    bk.className = "sbk";
+    bk.innerHTML = IC.back;
+    o.appendChild(bk);
+    const page = (id, html, after) => {
+      const old = o.querySelector(".sp.on");
+      if (old) {
+        old.classList.remove("on");
+        old.classList.add("out");
+        setTimeout(() => old.remove(), 340);
+      }
+      const p = document.createElement("div");
+      p.className = "sp";
+      p.dataset.p = id;
+      p.innerHTML = '<div class="sw">' + html + "</div>";
+      o.appendChild(p);
+      requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("on")));
+      curP = id;
+      after && after(p);
+      return p;
+    };
+    const go = (id) => {
+      if (curP) stk.push(curP);
+      P[id]();
+    };
+    const back = () => {
+      if (curP === "wel" || curP === "lang" && admArm) {
+        if (admArm) {
+          admArm++;
+          try {
+            navigator.vibrate && navigator.vibrate(12);
+          } catch (e) {
+          }
+          if (admArm >= 6) {
+            admArm = 0;
+            stk = [];
+            return P.admin();
+          }
+          if (curP === "lang") {
+            stk = [];
+            P.wel();
+          }
+        }
+        return;
+      }
+      if (curP === "login") fromLogin = true;
+      const prev = stk.pop();
+      if (!prev) return;
+      if (prev === "net") {
+        const pp = stk.pop();
+        return P[pp || "terms"]();
+      }
+      P[prev]();
+    };
+    bk.onclick = back;
+    const finish = async () => {
+      S.setup = true;
+      S.sec = S.sec || {};
+      if (!S.sec.mode) S.sec.mode = "none";
+      save();
+      try {
+        localStorage.removeItem("m11_xsp");
+      } catch (e) {
+      }
+      const w = document.createElement("div");
+      w.className = "wht";
+      w.innerHTML = '<div class="big">'.concat(IC.ok, "</div><h1>Bienvenue").concat(S.profile && S.profile.first ? ", " + E(S.profile.first) : "", '</h1><p class="sub">').concat(MOS, " 11 est prêt.</p>");
+      o.appendChild(w);
+      requestAnimationFrame(() => w.classList.add("on"));
+      await W(1600);
+      o.style.transition = "opacity .5s";
+      o.style.opacity = 0;
+      await W(520);
+      o.remove();
+      try {
+        hist = [];
+        flow = [];
+      } catch (e) {
+      }
+      try {
+        show("s-home");
+      } catch (e) {
+      }
+      try {
+        OS.applyUI && OS.applyUI();
+      } catch (e) {
+      }
+    };
+    const P = {};
+    P.wel = () => {
+      page("wel", '<img class="wimg" src="'.concat(IMG, '" alt="').concat(MOS, ' 11" style="align-self:center"><svg class="hw" viewBox="0 0 600 150"><text x="300" y="105" text-anchor="middle"></text></svg>\n      <button class="go" data-go2>Démarrer</button><div class="em"><button data-em>Appel d\'urgence</button></div>'), (p) => {
+        const t = p.querySelector(".hw text");
+        let i = 0;
+        const cyc = () => {
+          if (!p.isConnected) return;
+          t.classList.remove("dr");
+          t.textContent = HELLO[i % HELLO.length];
+          void t.getBBox;
+          requestAnimationFrame(() => t.classList.add("dr"));
+          i++;
+          helloT = setTimeout(cyc, 3400);
+        };
+        clearTimeout(helloT);
+        cyc();
+        p.querySelector("[data-go2]").onclick = () => go("lang");
+        p.querySelector("[data-em]").onclick = () => go("emerg");
+      });
+    };
+    P.lang = () => {
+      const cur2 = Math.max(0, LANGS.findIndex((l) => l[0] === D.lang));
+      page("lang", '<h1>Choisis ta langue</h1><p class="sub">Fais défiler, la langue au milieu est choisie.</p><div class="grow"></div><div class="wh" id="whL"></div><div class="grow"></div><button class="go" data-c>Continuer</button>', (p) => {
+        const w = wheel(p.querySelector("#whL"), LANGS.map((l) => l[1]), cur2, (i) => {
+          D.lang = LANGS[i][0];
+          if (fromLogin && D.lang === "ru") admArm = 1;
+        });
+        p.querySelector("[data-c]").onclick = () => {
+          D.lang = LANGS[w.get()][0];
+          try {
+            OS.setLang && OS.setLang(D.lang);
+          } catch (e) {
+            S.ui.lang = D.lang;
+          }
+          save();
+          admArm = 0;
+          fromLogin = false;
+          go("terms");
+        };
+      });
+    };
+    const TX = {
+      pol: ["Politique d'utilisation et de sécurité", "<p>".concat(MOS, " protège ton compte : les mots de passe et les codes ne sont jamais enregistrés en clair, seule une empreinte chiffrée est gardée.</p><p>Tes messages, ton compte Xstore, Xwallet et Xmail passent par le serveur XIARA. Les sauvegardes sont chiffrées avec ton mot de passe : personne d'autre ne peut les lire.</p><p>Il est interdit d'utiliser ").concat(MOS, " pour harceler, tricher, voler des comptes ou diffuser du contenu dangereux. L'ADMIN peut suspendre un appareil qui ne respecte pas ces règles.</p><p>Si l'appareil est réinitialisé depuis RECOVERY, le XSP (Xiara Security Pass) demande le compte de l'ancien propriétaire.</p>")],
+      cgu: ["Conditions d'utilisation", "<p>".concat(MOS, " (mOS) appartient à XIARA. Tu peux l'utiliser librement sur tes appareils.</p><p><b>Tu n'as pas le droit de copier mOS</b> : pas de copie du système, de son code, de ses images, de ses applications ou de son nom, pour le republier, le revendre ou en faire un autre système, sans l'accord écrit de XIARA.</p><p>Les applications du Xstore appartiennent à leurs développeurs. Les achats en MOSpasse suivent la politique de remboursement de Xwallet.</p>")]
+    };
+    P.terms = () => {
+      page("terms", '<img class="mlogo" src="'.concat(MLOGO, '" alt="').concat(MOS, '" style="align-self:center"><div class="grow"></div>\n      <button class="cd" data-t="pol"><b>').concat(TX.pol[0], "</b><small>Comment ").concat(MOS, ' protège ton compte et tes données, et ce qui est interdit.</small><em>Lire</em></button>\n      <button class="cd" data-t="cgu"><b>').concat(TX.cgu[0], '</b><small>Ce que tu peux faire avec mOS. Copier mOS est interdit.</small><em>Lire</em></button>\n      <label class="ck"><input type="checkbox" id="c1"> J\'accepte la politique d\'utilisation et de sécurité</label><label class="ck"><input type="checkbox" id="c2"> J\'accepte les conditions d\'utilisation</label>\n      <button class="go" data-c disabled>Continuer</button>'), (p) => {
+        const c = p.querySelector("[data-c]"), u = () => c.disabled = !(p.querySelector("#c1").checked && p.querySelector("#c2").checked);
+        p.querySelectorAll("input").forEach((i) => i.onchange = u);
+        p.querySelectorAll("[data-t]").forEach((b) => b.onclick = () => {
+          const t = TX[b.dataset.t];
+          const s = document.createElement("div");
+          s.className = "sh9";
+          s.innerHTML = "<div><h3>".concat(t[0], "</h3>").concat(t[1], '<button class="go" style="margin-top:10px">J\'ai compris</button></div>');
+          o.appendChild(s);
+          s.onclick = (e) => {
+            if (e.target === s || e.target.closest(".go")) s.remove();
+          };
+        });
+        c.onclick = () => {
+          S.diag = false;
+          go("net");
+        };
+      });
+    };
+    const online = async () => {
+      if (navigator.onLine === false) return false;
+      try {
+        await Promise.race([RELAY.get("m11/ping"), W(4e3).then(() => {
+          throw 0;
+        })]);
+        return true;
+      } catch (e) {
+        return false;
+      }
+    };
+    P.net = () => {
+      page("net", '<h1>Connexion au réseau</h1><p class="sub">Connecte l\'appareil au Wi-Fi ou aux données mobiles.</p>\n      <div class="wifi off" id="wf"><svg viewBox="0 0 120 120" fill="none" stroke-linecap="round"><path d="M14 46a66 66 0 0 1 92 0" stroke="#c3c9cf" stroke-width="9"/><path d="M30 64a42 42 0 0 1 60 0" stroke="#c3c9cf" stroke-width="9"/><path d="M46 82a19 19 0 0 1 28 0" stroke="#c3c9cf" stroke-width="9"/><circle cx="60" cy="98" r="6" fill="#c3c9cf"/>\n      <g class="x"><circle cx="92" cy="92" r="20" fill="#d0302a"/><path d="M84 84l16 16M100 84l-16 16" stroke="#fff" stroke-width="5"/></g></svg></div>\n      <p class="sub" id="nst" style="text-align:center">Recherche du réseau…</p>', async (p) => {
+        const wf = p.querySelector("#wf"), st = p.querySelector("#nst");
+        while (p.isConnected && curP === "net") {
+          if (await online()) {
+            wf.classList.remove("off");
+            wf.classList.add("on");
+            st.textContent = "Connecté";
+            await W(700);
+            if (curP !== "net") return;
+            let x = null;
+            try {
+              x = JSON.parse(localStorage.getItem("m11_xsp") || "null");
+            } catch (e) {
+            }
+            return go(x && x.pw ? "xsp" : "acc");
+          }
+          st.textContent = "Pas de connexion. Vérifie le Wi-Fi ou la carte SIM.";
+          await W(2e3);
+        }
+      });
+    };
+    P.xsp = () => {
+      let x = {};
+      try {
+        x = JSON.parse(localStorage.getItem("m11_xsp") || "{}");
+      } catch (e) {
+      }
+      const m = String(x.mid || "");
+      const mm = m.replace(/^(.)(.*)(@.*)$/, (a, b, c, d) => b + "•".repeat(Math.min(8, c.length)) + d);
+      page("xsp", '<div class="xsp">XSP</div><h1 style="text-align:center">Xiara Security Pass</h1><p class="sub" style="text-align:center">Cet appareil a été réinitialisé. Pour continuer, entre le mot de passe du compte de l\'ancien propriétaire'.concat(m ? "<br><b>" + E(mm) + "</b>" : "", '.</p>\n      <input class="f" type="password" id="xp" placeholder="Mot de passe du compte" autocomplete="off"><div class="err" id="xe"></div><div class="grow"></div><button class="go" data-c>Vérifier</button>'), (p) => {
+        p.querySelector("[data-c]").onclick = async () => {
+          const v = p.querySelector("#xp").value;
+          if (!v) return;
+          const ok = await checkSecret(v, x.pw).catch(() => false);
+          if (!ok) {
+            p.querySelector("#xe").textContent = "Mot de passe incorrect";
+            try {
+              navigator.vibrate && navigator.vibrate([60, 40, 60]);
+            } catch (e) {
+            }
+            return;
+          }
+          try {
+            localStorage.removeItem("m11_xsp");
+          } catch (e) {
+          }
+          go("acc");
+        };
+      });
+    };
+    P.acc = () => {
+      page("acc", "<h1>Ton compte ".concat(MOS, '</h1><p class="sub">Un seul compte pour Xmail, le Xstore, Messages et tous tes appareils.</p>\n      <button class="ch" data-k="login"><i>').concat(IC.user, "</i><span><b>Se connecter</b><small>J'ai déjà un compte ").concat(MOS, '</small></span></button>\n      <button class="ch" data-k="name"><i>').concat(IC.plus, "</i><span><b>Créer un compte</b><small>Nouveau compte avec une adresse Xmail</small></span></button>"), (p) => {
+        p.querySelectorAll("[data-k]").forEach((b) => b.onclick = () => go(b.dataset.k));
+      });
+    };
+    const MK = (s) => String(s || "").toLowerCase().replace(/\./g, ",");
+    const xhash = (pw, salt) => {
+      let h = sha256hex(salt + ":" + pw);
+      for (let i = 0; i < 2500; i++) h = sha256hex(h + pw + salt);
+      return h;
+    };
+    const userOf = (v) => String(v || "").trim().toLowerCase().replace(/@modest\.id$/, "").replace(/@.*$/, "");
+    P.login = () => {
+      page("login", '<h1>Se connecter</h1><p class="sub">Avec ton adresse Xmail et ton mot de passe.</p>\n      <input class="f" id="lu" placeholder="Adresse Xmail (prenom.nom@modest.id)" autocapitalize="off" autocomplete="username"><input class="f" type="password" id="lp" placeholder="Mot de passe" autocomplete="current-password"><div class="err" id="le"></div>\n      <div class="grow"></div><button class="go" data-c>Se connecter</button><button class="lnk" data-lost>Compte perdu ?</button>', (p) => {
+        p.querySelector("[data-lost]").onclick = () => go("lost");
+        p.querySelector("[data-c]").onclick = async (e) => {
+          const u = userOf(p.querySelector("#lu").value), pw = p.querySelector("#lp").value, er = p.querySelector("#le");
+          er.textContent = "";
+          if (!u || !pw) return er.textContent = "Remplis les deux champs";
+          e.target.disabled = true;
+          e.target.textContent = "Connexion…";
+          try {
+            const rec = await RELAY.get("m11/xmail/users/" + MK(u));
+            if (!rec || !rec.s || xhash(pw, rec.s) !== rec.h) throw new Error("Adresse ou mot de passe incorrect");
+            const mid = u + "@modest.id";
+            try {
+              const L = Object.values(await RELAY.get("m11/backup/" + RELAY.k(mid)) || {}).filter(Boolean).sort((a, b) => b.t - a.t);
+              if (L[0] && OS._bkRestore) await OS._bkRestore(L[0], pw);
+            } catch (x) {
+            }
+            const nm = String(rec.n || u).split(" ");
+            S.profile = Object.assign({ first: nm[0] || u, last: nm.slice(1).join(" "), created: Date.now(), uid: b64url(rnd(12)) }, S.profile && S.profile.mid === mid ? S.profile : {}, { mid });
+            S.profile.pw = await hashSecret(pw);
+            S.xmail = { ok: 1, addr: mid, id: u, name: rec.n || u, t: Date.now() };
+            try {
+              const xs = await RELAY.get("m11/xmail/users/" + MK(u) + "/xs");
+              if (xs && xs.p) {
+                S.store = S.store || {};
+                S.store.acc = S.store.acc || { pseudo: xs.p, since: Date.now() };
+              }
+            } catch (x) {
+            }
+            save();
+            finish();
+          } catch (x) {
+            er.textContent = x.message || "Connexion impossible";
+            e.target.disabled = false;
+            e.target.textContent = "Se connecter";
+          }
+        };
+      });
+    };
+    P.lost = () => {
+      page("lost", '<h1>Récupérer un compte</h1><p class="sub">Sur l\'ancien '.concat(MOS, ', ouvre la page « Récupérer le compte » et télécharge le fichier JSON. Ensuite, importe-le ici : compte, applications, musiques, photos et réglages reviennent.</p>\n      <div class="grow"></div><button class="go" data-c>Importer le fichier JSON</button><input type="file" id="jf" accept=".json,application/json" hidden><div class="err" id="je"></div>'), (p) => {
+        p.querySelector("[data-c]").onclick = () => p.querySelector("#jf").click();
+        p.querySelector("#jf").onchange = async (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          const er = p.querySelector("#je");
+          try {
+            const j = JSON.parse(await f.text());
+            if (!j || j.type !== "modestos-account") throw new Error("Ce fichier n'est pas un compte " + MOS);
+            const w = document.createElement("div");
+            w.className = "wht";
+            w.innerHTML = '<p class="sub">Récupération du compte…</p>';
+            o.appendChild(w);
+            requestAnimationFrame(() => w.classList.add("on"));
+            await OS.accountImport(j);
+            w.innerHTML = '<div class="big">'.concat(IC.ok, '</div><h1>Connexion réussie</h1><p class="sub">Tous tes comptes, tes musiques et tes photos sont de retour.</p>');
+            await W(1900);
+            try {
+              window.__m11rb && __m11rb();
+            } catch (x) {
+            }
+            window.__m11rb && window.__m11rb(), location.reload();
+          } catch (x) {
+            er.textContent = x.message || "Fichier illisible";
+          }
+        };
+      });
+    };
+    P.name = () => {
+      page("name", '<h1>Comment tu t\'appelles ?</h1><p class="sub">Ton nom apparaît dans Messages, Xmail et le Xstore.</p>\n      <input class="f" id="nf" placeholder="Prénom" value="'.concat(E(D.first), '" autocomplete="given-name"><input class="f" id="nl" placeholder="Nom" value="').concat(E(D.last), '" autocomplete="family-name"><div class="err" id="ne"></div>\n      <div class="grow"></div><button class="go" data-c>Suivant</button>'), (p) => {
+        p.querySelector("[data-c]").onclick = () => {
+          D.first = p.querySelector("#nf").value.trim();
+          D.last = p.querySelector("#nl").value.trim();
+          if (!D.first) return p.querySelector("#ne").textContent = "Entre au moins ton prénom";
+          go("mail");
+        };
+      });
+    };
+    const strip = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "");
+    P.mail = () => {
+      const sug = D.user || [strip(D.first), strip(D.last)].filter(Boolean).join(".");
+      page("mail", '<h1>Crée ton adresse Xmail</h1><p class="sub">Elle sert aussi d\'identifiant '.concat(MOS, '.</p>\n      <div class="mailr"><input class="f" id="mu" value="').concat(E(sug), '" autocapitalize="off" spellcheck="false"><span>@modest.id</span></div><div class="err" id="me" style="margin-top:8px"></div>\n      <div class="grow"></div><button class="go" data-c>Suivant</button>'), (p) => {
+        const inp = p.querySelector("#mu"), er = p.querySelector("#me");
+        let t = 0, okU = null;
+        const chk = async () => {
+          const u = inp.value.trim().toLowerCase();
+          okU = null;
+          if (!/^[a-z0-9][a-z0-9._-]{2,23}$/.test(u)) {
+            er.className = "err";
+            er.textContent = "3 à 24 caractères : lettres, chiffres, point, tiret";
+            return;
+          }
+          er.className = "err";
+          er.textContent = "Vérification…";
+          try {
+            const ex = await RELAY.get("m11/xmail/users/" + MK(u) + "/c");
+            if (ex) {
+              er.textContent = "Cette adresse est déjà prise";
+              return;
+            }
+            okU = u;
+            er.className = "err ok";
+            er.textContent = u + "@modest.id est libre";
+          } catch (e) {
+            er.textContent = "Serveur indisponible";
+          }
+        };
+        inp.oninput = () => {
+          clearTimeout(t);
+          t = setTimeout(chk, 450);
+        };
+        chk();
+        p.querySelector("[data-c]").onclick = async () => {
+          if (okU !== inp.value.trim().toLowerCase()) await chk();
+          if (!okU) return;
+          D.user = okU;
+          go("pw");
+        };
+      });
+    };
+    P.pw = () => {
+      page("pw", '<h1>Choisis un mot de passe</h1><p class="sub">Pour ton compte '.concat(MOS, ' et Xmail. 8 caractères minimum.</p>\n      <input class="f" type="password" id="p1" placeholder="Mot de passe" autocomplete="new-password"><input class="f" type="password" id="p2" placeholder="Confirmer le mot de passe" autocomplete="new-password"><div class="err" id="pe"></div>\n      <div class="grow"></div><button class="go" data-c>Suivant</button>'), (p) => {
+        p.querySelector("[data-c]").onclick = () => {
+          const a = p.querySelector("#p1").value, b = p.querySelector("#p2").value, er = p.querySelector("#pe");
+          if (a.length < 8) return er.textContent = "8 caractères minimum";
+          if (a !== b) return er.textContent = "Les deux mots de passe sont différents";
+          D.pw = a;
+          go("share");
+        };
+      });
+    };
+    P.share = () => {
+      page("share", '<h1>Partager avec Xmail ?</h1><p class="sub">Xmail peut utiliser ces informations de ton compte '.concat(MOS, '.</p>\n      <div class="shr"><span style="background:linear-gradient(135deg,#0d9488,#14c8b4)">m</span><span style="background:none;color:#9aa3ad;width:auto">⟷</span><span style="background:linear-gradient(135deg,#7f6bff,#4a3cd6)">X</span></div>\n      <div class="shl">• Ton prénom et ton nom<br>• Ta photo de profil<br>• Ta date de naissance (pour l\'âge seulement)</div>\n      <div class="grow"></div><button class="go" data-y>Autoriser</button><button class="go2" data-n>Ne pas partager</button>'), (p) => {
+        p.querySelector("[data-y]").onclick = () => {
+          D.share = true;
+          go("birth");
+        };
+        p.querySelector("[data-n]").onclick = () => {
+          D.share = false;
+          go("birth");
+        };
+      });
+    };
+    P.birth = () => {
+      const Y = (/* @__PURE__ */ new Date()).getFullYear(), years = [];
+      for (let y = Y; y >= Y - 100; y--) years.push(String(y));
+      const days = [];
+      for (let d = 1; d <= 31; d++) days.push(String(d));
+      const b = D.birth || { d: 0, m: 0, y: 12 };
+      page("birth", '<h1>Date de naissance</h1><p class="sub">Fais tourner les roues.</p><div class="grow"></div><div class="whs"><div class="wh" id="bd"></div><div class="wh" id="bm" style="flex:1.7"></div><div class="wh" id="by"></div></div><div class="grow"></div><button class="go" data-c>Continuer</button>', (p) => {
+        const wd = wheel(p.querySelector("#bd"), days, b.d), wm = wheel(p.querySelector("#bm"), MO, b.m), wy = wheel(p.querySelector("#by"), years, b.y, null, false);
+        p.querySelector("[data-c]").onclick = () => {
+          D.birth = { d: wd.get(), m: wm.get(), y: wy.get() };
+          go("done");
+        };
+      });
+    };
+    P.done = () => {
+      const b = D.birth;
+      const dt = new Date((/* @__PURE__ */ new Date()).getFullYear() - b.y, b.m, b.d + 1);
+      page("done", '<div class="grow"></div><div class="big">'.concat(IC.ok, '</div><h1 style="text-align:center;margin-top:18px">Tout est prêt</h1><p class="sub" style="text-align:center">').concat(E(D.first), " ").concat(E(D.last), "<br><b>").concat(E(D.user), "@modest.id</b><br>né(e) le ").concat(dt.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" }), '</p><div class="err" id="de" style="text-align:center"></div><div class="grow"></div><button class="go" data-c>Terminer la configuration</button>'), (p) => {
+        p.querySelector("[data-c]").onclick = async (e) => {
+          e.target.disabled = true;
+          e.target.textContent = "Création du compte…";
+          const er = p.querySelector("#de");
+          try {
+            const mid = D.user + "@modest.id";
+            if (await RELAY.get("m11/xmail/users/" + MK(D.user) + "/c")) throw new Error("Cette adresse vient d'être prise, choisis-en une autre");
+            const salt = uid() + uid(), name = D.share ? (D.first + " " + D.last).trim() : D.user;
+            await RELAY.put("m11/xmail/users/" + MK(D.user), { n: name, s: salt, h: xhash(D.pw, salt), c: Date.now() });
+            S.profile = { first: D.first, last: D.last, birth: dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0"), gender: "", phone: "", mid, pw: await hashSecret(D.pw), created: Date.now(), uid: b64url(rnd(12)) };
+            S.linked = false;
+            S.xmail = { ok: 1, addr: mid, id: D.user, name, t: Date.now(), share: !!D.share };
+            try {
+              OS.vaultAdd && OS.vaultAdd("Xmail", mid, D.pw);
+            } catch (x) {
+            }
+            D.pw = "";
+            save();
+            finish();
+          } catch (x) {
+            er.textContent = x.message || "Création impossible";
+            e.target.disabled = false;
+            e.target.textContent = "Terminer la configuration";
+          }
+        };
+      });
+    };
+    P.admin = () => {
+      page("admin", '<div class="xsp" style="background:linear-gradient(135deg,#111,#0d9488)">AD</div><h1 style="text-align:center">Configuration ADMIN</h1><p class="sub" style="text-align:center">Entre le mot de passe du compte ADMIN pour terminer la configuration.</p>\n      <input class="f" type="password" id="ap" placeholder="Mot de passe ADMIN" autocomplete="off"><div class="err" id="ae"></div><div class="grow"></div><button class="go" data-c>Terminer en ADMIN</button>', (p) => {
+        p.querySelector("[data-c]").onclick = async () => {
+          const pw = p.querySelector("#ap").value, er = p.querySelector("#ae");
+          try {
+            const r = XN2.login("ADMIN", pw);
+            const ok = r && r.then ? await r : r;
+            const c = XN2.cur && XN2.cur();
+            if (!c || !c.admin) throw 0;
+          } catch (x) {
+            er.textContent = "Mot de passe ADMIN incorrect";
+            return;
+          }
+          S.profile = Object.assign({ first: "ADMIN", last: "", mid: "admin@modest.id", created: Date.now(), uid: b64url(rnd(12)) }, S.profile || {});
+          save();
+          finish();
+        };
+      });
+    };
+    P.emerg = () => {
+      page("emerg", '<h1 style="text-align:center">Appel d\'urgence</h1><div class="dsp" id="dd"></div><div class="kp">'.concat(["1", "2", "3", "4", "5", "6", "7", "8", "9", "*", "0", "#"].map((k) => '<button data-k="'.concat(k, '">').concat(k, "</button>")).join(""), '</div><button class="call" data-call>').concat(IC.tel, '</button><div class="err" id="ee" style="text-align:center;margin-top:12px"></div>'), (p) => {
+        const dd = p.querySelector("#dd"), ee = p.querySelector("#ee");
+        let v = "";
+        const chk = () => {
+          dd.textContent = v;
+          if (v === "*#19#07*") {
+            try {
+              localStorage.removeItem("m11_xsp");
+            } catch (e) {
+            }
+            ee.className = "err ok";
+            ee.textContent = "Xiara Security Pass retiré";
+            v = "";
+            setTimeout(() => {
+              dd.textContent = "";
+            }, 900);
+          }
+        };
+        p.querySelector(".kp").onclick = (e) => {
+          const b = e.target.closest("[data-k]");
+          if (!b) return;
+          v = (v + b.dataset.k).slice(-16);
+          ee.textContent = "";
+          chk();
+        };
+        p.querySelector("[data-call]").onclick = () => {
+          if (!v) return;
+          if (/^(112|15|17|18|114|115|119|911)$/.test(v)) {
+            location.href = "tel:" + v;
+          } else {
+            ee.className = "err";
+            ee.textContent = "Seuls les numéros d'urgence (112, 15, 17, 18…) sont possibles ici";
+          }
+        };
+      });
+    };
+    P.wel();
+  };
+  const ser = async (v) => {
+    if (v instanceof Blob) {
+      const b = new Uint8Array(await v.arrayBuffer());
+      let s = "";
+      for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
+      return { __b: v.type || "", d: btoa(s), n: v.name || void 0 };
+    }
+    if (v instanceof ArrayBuffer) return { __ab: 1, d: (await ser(new Blob([v]))).d };
+    if (ArrayBuffer.isView(v)) return { __ta: v.constructor.name, d: (await ser(new Blob([v.buffer]))).d };
+    if (v instanceof Date) return { __dt: v.getTime() };
+    if (Array.isArray(v)) {
+      const o = [];
+      for (const x of v) o.push(await ser(x));
+      return o;
+    }
+    if (v && typeof v === "object") {
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = await ser(v[k]);
+      return o;
+    }
+    return v;
+  };
+  const des = (v) => {
+    if (Array.isArray(v)) return v.map(des);
+    if (v && typeof v === "object") {
+      const u8 = (d) => Uint8Array.from(atob(d), (c) => c.charCodeAt(0));
+      if ("__b" in v && "d" in v) {
+        const b = new Blob([u8(v.d)], { type: v.__b });
+        return v.n ? new File([b], v.n, { type: v.__b }) : b;
+      }
+      if (v.__ab) return u8(v.d).buffer;
+      if (v.__ta) {
+        const C = self[v.__ta] || Uint8Array;
+        return new C(u8(v.d).buffer);
+      }
+      if ("__dt" in v) return new Date(v.__dt);
+      const o = {};
+      for (const k of Object.keys(v)) o[k] = des(v[k]);
+      return o;
+    }
+    return v;
+  };
+  OS.accountExport = async () => {
+    const ls = {};
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      ls[k] = localStorage.getItem(k);
+    }
+    const idb = [];
+    let names = [];
+    try {
+      names = (await indexedDB.databases()).map((d) => d.name).filter(Boolean);
+    } catch (e) {
+      names = ["modestos11", "modest_fs"];
+    }
+    for (const n of names) {
+      try {
+        const db = await new Promise((r, j) => {
+          const q = indexedDB.open(n);
+          q.onsuccess = () => r(q.result);
+          q.onerror = () => j(q.error);
+        });
+        const st = [];
+        for (const sn of db.objectStoreNames) {
+          const tx = db.transaction(sn, "readonly"), os = tx.objectStore(sn);
+          const recs = await new Promise((r) => {
+            const a = [];
+            const c = os.openCursor();
+            c.onsuccess = () => {
+              const x = c.result;
+              if (x) {
+                a.push([x.key, x.value]);
+                x.continue();
+              } else r(a);
+            };
+            c.onerror = () => r(a);
+          });
+          const out = [];
+          for (const [k, v] of recs) out.push([await ser(k), await ser(v)]);
+          st.push({ name: sn, keyPath: os.keyPath, ai: os.autoIncrement, recs: out });
+        }
+        idb.push({ name: n, version: db.version, stores: st });
+        db.close();
+      } catch (e) {
+      }
+    }
+    return { type: "modestos-account", v: 1, t: Date.now(), from: location.origin + location.pathname, ls, idb };
+  };
+  OS.accountImport = async (j) => {
+    const keepDev = S.device;
+    for (const d of j.idb || []) {
+      try {
+        const db = await new Promise((r, x) => {
+          const q = indexedDB.open(d.name);
+          q.onupgradeneeded = () => {
+            const b = q.result;
+            for (const s of d.stores) if (!b.objectStoreNames.contains(s.name)) b.createObjectStore(s.name, s.keyPath != null ? { keyPath: s.keyPath, autoIncrement: !!s.ai } : { autoIncrement: !!s.ai });
+          };
+          q.onsuccess = () => r(q.result);
+          q.onerror = () => x(q.error);
+        });
+        for (const s of d.stores) {
+          if (!db.objectStoreNames.contains(s.name)) continue;
+          await new Promise((r) => {
+            const tx = db.transaction(s.name, "readwrite"), os = tx.objectStore(s.name);
+            for (const [k, v] of s.recs) {
+              try {
+                if (os.keyPath != null) os.put(des(v));
+                else os.put(des(v), des(k));
+              } catch (e) {
+              }
+            }
+            tx.oncomplete = r;
+            tx.onerror = r;
+            tx.onabort = r;
+          });
+        }
+        db.close();
+      } catch (e) {
+      }
+    }
+    const ls = j.ls || {};
+    Object.keys(ls).forEach((k) => {
+      if (k === LS || /^m11_(sess|xsp|upd)$/.test(k)) return;
+      try {
+        localStorage.setItem(k, ls[k]);
+      } catch (e) {
+      }
+    });
+    const st = ls[LS] || ls[j.key] || ls.modestos11 || ls.nexaos11;
+    if (st) {
+      const o = JSON.parse(st);
+      Object.keys(S).forEach((k) => delete S[k]);
+      Object.assign(S, o);
+      if (keepDev) S.device = keepDev;
+      S.setup = true;
+      save();
+    }
+  };
+  const tryRun = () => {
+    if (S.setup) {
+      clearInterval(ti);
+      return;
+    }
+    if (typeof cur !== "undefined" && cur === "s-welcome" && !document.getElementById("su9")) {
+      clearInterval(ti);
+      run();
+    }
+  };
+  const ti = setInterval(tryRun, 300);
+  OS.setup2 = run;
 })();
 </script>
 
