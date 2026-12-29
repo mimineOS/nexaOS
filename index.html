@@ -38529,7 +38529,7 @@ body.light .xnbar{background:linear-gradient(135deg,rgba(10,89,247,.1),rgba(139,
 <script>(function() {
   const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const TITLES = { xstime: "Temps d'écran", xbackup: "Sauvegarde", xmailacc: "Compte Xmail" };
-  const SECS = [["Connexions", ["conn", "xs", "gest"]], ["Personnaliser", ["display", "lkscreen", "home", "sound"]], ["Assistant", ["colyne", "cyread", "cyexp"]], ["Compte et sécurité", ["security", "secpw", "perms", "privacy", "xmailacc", "xbackup"]], ["Appareil", ["apps", "battery", "xstime", "acc"]], ["Système", ["lang", "upd", "about", "reset"]]];
+  const SECS = [["Connexions", ["conn", "xs", "gest"]], ["Personnaliser", ["display", "lkscreen", "home", "sound"]], ["Assistant", ["colyne", "cyread", "cyexp"]], ["Compte et sécurité", ["security", "secpw", "sec9", "find9", "clink", "perms", "privacy", "xmailacc", "xbackup"]], ["Appareil", ["apps", "battery", "xstime", "acc"]], ["Système", ["lang", "upd", "about", "power9", "reset"]]];
   const setTitle = (rw, t) => {
     const rl = rw.querySelector(".rl");
     if (!rl) return;
@@ -64248,7 +64248,15 @@ body.lite .spkb>.spkr{animation:none}
       draw('<div class="rct">Réinitialisation…</div>', []);
       await bar(1600);
       try {
-        if (S.profile && S.profile.pw) localStorage.setItem("m11_xsp", JSON.stringify({ mid: S.profile.mid || "", first: S.profile.first || "", pw: S.profile.pw, t: Date.now() }));
+        if (S.profile && S.profile.pw) {
+          const rec = { mid: S.profile.mid || "", first: S.profile.first || "", pw: S.profile.pw, t: Date.now() };
+          localStorage.setItem("m11_xsp", JSON.stringify(rec));
+          if (OS.xspServer) await Promise.race([OS.xspServer.set(rec), wait(3e3)]);
+        }
+      } catch (e) {
+      }
+      try {
+        ["m11_logint", "m11_loginseen", "m11_xspreg", "m11_newlogin"].forEach((k) => localStorage.removeItem(k));
       } catch (e) {
       }
       try {
@@ -64639,6 +64647,12 @@ body.lite .spkb>.spkr{animation:none}
     }
     try {
       if (Array.isArray(pk.apps) && pk.apps.length) localStorage.setItem("m11_capps", JSON.stringify(pk.apps.slice(0, 80)));
+    } catch (e) {
+    }
+    try {
+      localStorage.setItem("m11_newlogin", JSON.stringify({ how: "Connexion par couleurs", t: Date.now() }));
+      localStorage.setItem("m11_logint", String(Date.now()));
+      localStorage.setItem("m11_loginseen", String(Date.now()));
     } catch (e) {
     }
     save();
@@ -65380,6 +65394,100 @@ body.lite .spkb>.spkr{animation:none}
   const LANGS = [["en", "English", "Anglais"], ["fr", "Français", "Français"], ["ru", "Русский", "Russe"], ["es", "Español", "Espagnol"]];
   const HELLO = ["Bonjour", "Hello", "Hola", "Привет"];
   const MO = ["janvier", "février", "mars", "avril", "mai", "juin", "juillet", "août", "septembre", "octobre", "novembre", "décembre"];
+  const TR = { en: {}, es: {}, ru: {} };
+  [
+    ["Démarrer", "Start", "Empezar", "Начать"],
+    ["Appel d'urgence", "Emergency call", "Llamada de emergencia", "Экстренный вызов"],
+    ["Choisis ta langue", "Choose your language", "Elige tu idioma", "Выберите язык"],
+    ["Fais défiler, la langue au milieu est choisie.", "Scroll: the language in the middle is selected.", "Desliza: se elige el idioma del centro.", "Прокрутите: выбран язык посередине."],
+    ["Continuer", "Continue", "Continuar", "Продолжить"],
+    ["Politique d'utilisation et de sécurité", "Use and security policy", "Política de uso y seguridad", "Политика использования и безопасности"],
+    ["Conditions d'utilisation", "Terms of use", "Condiciones de uso", "Условия использования"],
+    ["Lire", "Read", "Leer", "Читать"],
+    ["J'accepte la politique d'utilisation et de sécurité", "I accept the use and security policy", "Acepto la política de uso y seguridad", "Я принимаю политику использования и безопасности"],
+    ["J'accepte les conditions d'utilisation", "I accept the terms of use", "Acepto las condiciones de uso", "Я принимаю условия использования"],
+    ["J'ai compris", "Got it", "Entendido", "Понятно"],
+    ["Connexion au réseau", "Connect to a network", "Conexión a la red", "Подключение к сети"],
+    ["Connecte l'appareil au Wi-Fi ou aux données mobiles.", "Connect the device to Wi-Fi or mobile data.", "Conecta el dispositivo al Wi-Fi o a los datos móviles.", "Подключите устройство к Wi-Fi или мобильной сети."],
+    ["Recherche du réseau…", "Looking for a network…", "Buscando red…", "Поиск сети…"],
+    ["Connecté", "Connected", "Conectado", "Подключено"],
+    ["Pas de connexion. Vérifie le Wi-Fi ou la carte SIM.", "No connection. Check Wi-Fi or the SIM card.", "Sin conexión. Revisa el Wi-Fi o la SIM.", "Нет подключения. Проверьте Wi-Fi или SIM-карту."],
+    ["Mot de passe du compte", "Account password", "Contraseña de la cuenta", "Пароль аккаунта"],
+    ["Vérifier", "Verify", "Verificar", "Проверить"],
+    ["Mot de passe incorrect", "Wrong password", "Contraseña incorrecta", "Неверный пароль"],
+    ["Un seul compte pour Xmail, le Xstore, Messages et tous tes appareils.", "One account for Xmail, Xstore, Messages and all your devices.", "Una cuenta para Xmail, Xstore, Mensajes y todos tus dispositivos.", "Один аккаунт для Xmail, Xstore, Сообщений и всех устройств."],
+    ["Se connecter", "Sign in", "Iniciar sesión", "Войти"],
+    ["Créer un compte", "Create an account", "Crear una cuenta", "Создать аккаунт"],
+    ["Nouveau compte avec une adresse Xmail", "New account with an Xmail address", "Cuenta nueva con dirección Xmail", "Новый аккаунт с адресом Xmail"],
+    ["Avec ton adresse Xmail et ton mot de passe.", "With your Xmail address and password.", "Con tu dirección Xmail y tu contraseña.", "С адресом Xmail и паролем."],
+    ["Adresse Xmail (prenom.nom@modest.id)", "Xmail address (first.last@modest.id)", "Dirección Xmail (nombre.apellido@modest.id)", "Адрес Xmail (имя.фамилия@modest.id)"],
+    ["Mot de passe", "Password", "Contraseña", "Пароль"],
+    ["Compte perdu ?", "Lost account?", "¿Cuenta perdida?", "Потеряли аккаунт?"],
+    ["Remplis les deux champs", "Fill in both fields", "Rellena los dos campos", "Заполните оба поля"],
+    ["Adresse ou mot de passe incorrect", "Wrong address or password", "Dirección o contraseña incorrecta", "Неверный адрес или пароль"],
+    ["Connexion…", "Signing in…", "Conectando…", "Вход…"],
+    ["Récupérer un compte", "Recover an account", "Recuperar una cuenta", "Восстановить аккаунт"],
+    ["Importer le fichier JSON", "Import the JSON file", "Importar el archivo JSON", "Импортировать файл JSON"],
+    ["Connexion réussie", "Signed in", "Sesión iniciada", "Вход выполнен"],
+    ["Comment tu t'appelles ?", "What's your name?", "¿Cómo te llamas?", "Как вас зовут?"],
+    ["Ton nom apparaît dans Messages, Xmail et le Xstore.", "Your name appears in Messages, Xmail and Xstore.", "Tu nombre aparece en Mensajes, Xmail y Xstore.", "Ваше имя видно в Сообщениях, Xmail и Xstore."],
+    ["Prénom", "First name", "Nombre", "Имя"],
+    ["Nom", "Last name", "Apellido", "Фамилия"],
+    ["Suivant", "Next", "Siguiente", "Далее"],
+    ["Entre au moins ton prénom", "Enter at least your first name", "Escribe al menos tu nombre", "Введите хотя бы имя"],
+    ["Crée ton adresse Xmail", "Create your Xmail address", "Crea tu dirección Xmail", "Создайте адрес Xmail"],
+    ["Cette adresse est déjà prise", "This address is taken", "Esta dirección ya existe", "Этот адрес занят"],
+    ["Vérification…", "Checking…", "Comprobando…", "Проверка…"],
+    ["Choisis un mot de passe", "Choose a password", "Elige una contraseña", "Придумайте пароль"],
+    ["Confirmer le mot de passe", "Confirm password", "Confirmar contraseña", "Подтвердите пароль"],
+    ["8 caractères minimum", "At least 8 characters", "Mínimo 8 caracteres", "Минимум 8 символов"],
+    ["Les deux mots de passe sont différents", "The passwords don't match", "Las contraseñas no coinciden", "Пароли не совпадают"],
+    ["Partager avec Xmail ?", "Share with Xmail?", "¿Compartir con Xmail?", "Поделиться с Xmail?"],
+    ["Autoriser", "Allow", "Permitir", "Разрешить"],
+    ["Ne pas partager", "Don't share", "No compartir", "Не делиться"],
+    ["Date de naissance", "Date of birth", "Fecha de nacimiento", "Дата рождения"],
+    ["Fais tourner les roues.", "Turn the wheels.", "Gira las ruedas.", "Прокрутите колёса."],
+    ["Tout est prêt", "All set", "Todo listo", "Всё готово"],
+    ["Terminer la configuration", "Finish setup", "Terminar la configuración", "Завершить настройку"],
+    ["Vérification en 2 étapes", "2-step verification", "Verificación en 2 pasos", "Двухэтапная проверка"],
+    ["Code à 6 chiffres", "6-digit code", "Código de 6 dígitos", "6-значный код"],
+    ["Je n'ai plus accès à mes appareils", "I no longer have my devices", "Ya no tengo mis dispositivos", "Нет доступа к моим устройствам"],
+    ["Code incorrect", "Wrong code", "Código incorrecto", "Неверный код"],
+    ["Connexion refusée depuis ton autre appareil", "Sign-in refused from your other device", "Inicio rechazado desde tu otro dispositivo", "Вход отклонён на другом устройстве"],
+    ["Protège ton appareil", "Protect your device", "Protege tu dispositivo", "Защитите устройство"],
+    ["Le plus rapide", "The fastest", "El más rápido", "Самый быстрый"],
+    ["Plus tard", "Later", "Más tarde", "Позже"],
+    ["Crée un code", "Create a code", "Crea un código", "Придумайте код"],
+    ["Confirme le code", "Confirm the code", "Confirma el código", "Подтвердите код"],
+    ["Les codes ne correspondent pas", "The codes don't match", "Los códigos no coinciden", "Коды не совпадают"],
+    ["Mot de passe de l'appareil", "Device password", "Contraseña del dispositivo", "Пароль устройства"],
+    ["Terminer", "Finish", "Terminar", "Готово"],
+    ["Xiara Security Pass retiré", "Xiara Security Pass removed", "Xiara Security Pass eliminado", "Xiara Security Pass удалён"],
+    ["Serveur indisponible", "Server unavailable", "Servidor no disponible", "Сервер недоступен"]
+  ].forEach(([f, en, es, ru]) => {
+    TR.en[f] = en;
+    TR.es[f] = es;
+    TR.ru[f] = ru;
+  });
+  let LG = () => S.ui && S.ui.lang || "fr";
+  const T = (s) => {
+    const d = TR[LG()];
+    return d && d[s] || s;
+  };
+  const trNode = (root) => {
+    const d = TR[LG()];
+    if (!d) return;
+    const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    let n;
+    while (n = w.nextNode()) {
+      const t = n.nodeValue.trim();
+      if (t && d[t]) n.nodeValue = n.nodeValue.replace(t, d[t]);
+    }
+    root.querySelectorAll("[placeholder]").forEach((e) => {
+      const t = e.getAttribute("placeholder");
+      if (d[t]) e.setAttribute("placeholder", d[t]);
+    });
+  };
   const wheel = (el, items, start, onCh, loop = true) => {
     const N = items.length;
     let p = start || 0, v = 0, drag = null, raf = 0;
@@ -65500,6 +65608,10 @@ body.lite .spkb>.spkr{animation:none}
       requestAnimationFrame(() => requestAnimationFrame(() => p.classList.add("on")));
       curP = id;
       o.classList.toggle("dk", id === "xsp");
+      try {
+        trNode(p);
+      } catch (e) {
+      }
       after && after(p);
       return p;
     };
@@ -65537,7 +65649,13 @@ body.lite .spkb>.spkr{animation:none}
       P[prev]();
     };
     bk.onclick = back;
-    const finish = async () => {
+    const finish = async (how) => {
+      try {
+        localStorage.setItem("m11_newlogin", JSON.stringify({ how: how || "Connexion", t: Date.now() }));
+        localStorage.setItem("m11_logint", String(Date.now()));
+        localStorage.setItem("m11_loginseen", String(Date.now()));
+      } catch (e) {
+      }
       S.setup = true;
       S.sec = S.sec || {};
       if (!S.sec.mode) S.sec.mode = "none";
@@ -65602,8 +65720,8 @@ body.lite .spkb>.spkr{animation:none}
           try {
             OS.setLang && OS.setLang(D.lang);
           } catch (e) {
-            S.ui.lang = D.lang;
           }
+          S.ui.lang = D.lang;
           save();
           admArm = 0;
           fromLogin = false;
@@ -65653,7 +65771,7 @@ body.lite .spkb>.spkr{animation:none}
           if (await online()) {
             wf.classList.remove("off");
             wf.classList.add("on");
-            st.textContent = "Connecté";
+            st.textContent = T("Connecté");
             await W(700);
             if (curP !== "net") return;
             let x = null;
@@ -65661,9 +65779,19 @@ body.lite .spkb>.spkr{animation:none}
               x = JSON.parse(localStorage.getItem("m11_xsp") || "null");
             } catch (e) {
             }
+            if (!(x && x.pw) && OS.xspServer) {
+              const r = await OS.xspServer.get();
+              if (r && r.pw) {
+                x = r;
+                try {
+                  localStorage.setItem("m11_xsp", JSON.stringify(r));
+                } catch (e) {
+                }
+              }
+            }
             return go(x && x.pw ? "xsp" : "acc");
           }
-          st.textContent = "Pas de connexion. Vérifie le Wi-Fi ou la carte SIM.";
+          st.textContent = T("Pas de connexion. Vérifie le Wi-Fi ou la carte SIM.");
           await W(2e3);
         }
       });
@@ -65682,7 +65810,7 @@ body.lite .spkb>.spkr{animation:none}
           if (!v) return;
           const ok = await checkSecret(v, x.pw).catch(() => false);
           if (!ok) {
-            p.querySelector("#xe").textContent = "Mot de passe incorrect";
+            p.querySelector("#xe").textContent = T("Mot de passe incorrect");
             try {
               navigator.vibrate && navigator.vibrate([60, 40, 60]);
             } catch (e) {
@@ -65691,6 +65819,10 @@ body.lite .spkb>.spkr{animation:none}
           }
           try {
             localStorage.removeItem("m11_xsp");
+          } catch (e) {
+          }
+          try {
+            OS.xspServer && OS.xspServer.clear();
           } catch (e) {
           }
           go("acc");
@@ -65715,36 +65847,71 @@ body.lite .spkb>.spkr{animation:none}
         p.querySelector("[data-c]").onclick = async (e) => {
           const u = userOf(p.querySelector("#lu").value), pw = p.querySelector("#lp").value, er = p.querySelector("#le");
           er.textContent = "";
-          if (!u || !pw) return er.textContent = "Remplis les deux champs";
+          if (!u || !pw) return er.textContent = T("Remplis les deux champs");
+          let LF = {};
+          try {
+            LF = JSON.parse(localStorage.getItem("m11_lfail") || "{}");
+          } catch (x) {
+          }
+          if (LF.until > Date.now()) return er.textContent = T("Trop d'essais. Réessaie dans") + " " + Math.ceil((LF.until - Date.now()) / 1e3) + " s";
           e.target.disabled = true;
-          e.target.textContent = "Connexion…";
+          e.target.textContent = T("Connexion…");
           try {
             const rec = await RELAY.get("m11/xmail/users/" + MK(u));
-            if (!rec || !rec.s || xhash(pw, rec.s) !== rec.h) throw new Error("Adresse ou mot de passe incorrect");
-            const mid = u + "@modest.id";
-            try {
-              const L = Object.values(await RELAY.get("m11/backup/" + RELAY.k(mid)) || {}).filter(Boolean).sort((a, b) => b.t - a.t);
-              if (L[0] && OS._bkRestore) await OS._bkRestore(L[0], pw);
-            } catch (x) {
-            }
-            const nm = String(rec.n || u).split(" ");
-            S.profile = Object.assign({ first: nm[0] || u, last: nm.slice(1).join(" "), created: Date.now(), uid: b64url(rnd(12)) }, S.profile && S.profile.mid === mid ? S.profile : {}, { mid });
-            S.profile.pw = await hashSecret(pw);
-            S.xmail = { ok: 1, addr: mid, id: u, name: rec.n || u, t: Date.now() };
-            try {
-              const xs = await RELAY.get("m11/xmail/users/" + MK(u) + "/xs");
-              if (xs && xs.p) {
-                S.store = S.store || {};
-                S.store.acc = S.store.acc || { pseudo: xs.p, since: Date.now() };
+            if (!rec || !rec.s || xhash(pw, rec.s) !== rec.h) {
+              LF.n = (LF.n || 0) + 1;
+              if (LF.n >= 5) {
+                LF.until = Date.now() + Math.min(15 * 6e4, 3e4 * 2 ** (LF.n - 5));
               }
+              try {
+                localStorage.setItem("m11_lfail", JSON.stringify(LF));
+              } catch (x) {
+              }
+              throw new Error("Adresse ou mot de passe incorrect");
+            }
+            try {
+              localStorage.removeItem("m11_lfail");
             } catch (x) {
             }
-            save();
-            finish();
+            const mid = u + "@modest.id";
+            let L = null;
+            try {
+              L = OS.tfaNeeded ? await OS.tfaNeeded(mid) : null;
+            } catch (x) {
+            }
+            D.after = async () => {
+              try {
+                const L2 = Object.values(await RELAY.get("m11/backup/" + RELAY.k(mid)) || {}).filter(Boolean).sort((a, b) => b.t - a.t);
+                if (L2[0] && OS._bkRestore) await OS._bkRestore(L2[0], pw);
+              } catch (x) {
+              }
+              const nm = String(rec.n || u).split(" ");
+              S.profile = Object.assign({ first: nm[0] || u, last: nm.slice(1).join(" "), created: Date.now(), uid: b64url(rnd(12)) }, S.profile && S.profile.mid === mid ? S.profile : {}, { mid });
+              S.profile.pw = await hashSecret(pw);
+              S.xmail = { ok: 1, addr: mid, id: u, name: rec.n || u, t: Date.now() };
+              try {
+                const xs = await RELAY.get("m11/xmail/users/" + MK(u) + "/xs");
+                if (xs && xs.p) {
+                  S.store = S.store || {};
+                  S.store.acc = S.store.acc || { pseudo: xs.p, since: Date.now() };
+                }
+              } catch (x) {
+              }
+              save();
+            };
+            D.pw2 = pw;
+            if (L) {
+              D.tfaMid = mid;
+              D.tfaDevs = L;
+              return go("tfa");
+            }
+            await D.after();
+            D.pw2 = "";
+            go("lock");
           } catch (x) {
-            er.textContent = x.message || "Connexion impossible";
+            er.textContent = T(x.message || "Connexion impossible");
             e.target.disabled = false;
-            e.target.textContent = "Se connecter";
+            e.target.textContent = T("Se connecter");
           }
         };
       });
@@ -65765,6 +65932,12 @@ body.lite .spkb>.spkr{animation:none}
             o.appendChild(w);
             requestAnimationFrame(() => w.classList.add("on"));
             await OS.accountImport(j);
+            try {
+              localStorage.setItem("m11_newlogin", JSON.stringify({ how: "Compte perdu (fichier)", t: Date.now() }));
+              localStorage.setItem("m11_logint", String(Date.now()));
+              localStorage.setItem("m11_loginseen", String(Date.now()));
+            } catch (x) {
+            }
             w.innerHTML = '<div class="big">'.concat(IC.ok, '</div><h1>Connexion réussie</h1><p class="sub">Tous tes comptes, tes musiques et tes photos sont de retour.</p>');
             await W(1900);
             try {
@@ -65783,7 +65956,7 @@ body.lite .spkb>.spkr{animation:none}
         p.querySelector("[data-c]").onclick = () => {
           D.first = p.querySelector("#nf").value.trim();
           D.last = p.querySelector("#nl").value.trim();
-          if (!D.first) return p.querySelector("#ne").textContent = "Entre au moins ton prénom";
+          if (!D.first) return p.querySelector("#ne").textContent = T("Entre au moins ton prénom");
           go("mail");
         };
       });
@@ -65803,11 +65976,11 @@ body.lite .spkb>.spkr{animation:none}
             return;
           }
           er.className = "err";
-          er.textContent = "Vérification…";
+          er.textContent = T("Vérification…");
           try {
             const ex = await RELAY.get("m11/xmail/users/" + MK(u) + "/c");
             if (ex) {
-              er.textContent = "Cette adresse est déjà prise";
+              er.textContent = T("Cette adresse est déjà prise");
               return;
             }
             okU = u;
@@ -65834,8 +66007,8 @@ body.lite .spkb>.spkr{animation:none}
       page("pw", '<h1>Choisis un mot de passe</h1><p class="sub">Pour ton compte '.concat(MOS, ' et Xmail. 8 caractères minimum.</p>\n      <input class="f" type="password" id="p1" placeholder="Mot de passe" autocomplete="new-password"><input class="f" type="password" id="p2" placeholder="Confirmer le mot de passe" autocomplete="new-password"><div class="err" id="pe"></div>\n      <div class="grow"></div><button class="go" data-c>Suivant</button>'), (p) => {
         p.querySelector("[data-c]").onclick = () => {
           const a = p.querySelector("#p1").value, b = p.querySelector("#p2").value, er = p.querySelector("#pe");
-          if (a.length < 8) return er.textContent = "8 caractères minimum";
-          if (a !== b) return er.textContent = "Les deux mots de passe sont différents";
+          if (a.length < 8) return er.textContent = T("8 caractères minimum");
+          if (a !== b) return er.textContent = T("Les deux mots de passe sont différents");
           D.pw = a;
           go("share");
         };
@@ -65888,8 +66061,9 @@ body.lite .spkb>.spkr{animation:none}
             } catch (x) {
             }
             D.pw = "";
+            D.how = "Nouveau compte";
             save();
-            finish();
+            go("lock");
           } catch (x) {
             er.textContent = x.message || "Création impossible";
             e.target.disabled = false;
@@ -65913,7 +66087,7 @@ body.lite .spkb>.spkr{animation:none}
           }
           S.profile = Object.assign({ first: "ADMIN", last: "", mid: "admin@modest.id", created: Date.now(), uid: b64url(rnd(12)) }, S.profile || {});
           save();
-          finish();
+          finish("Configuration ADMIN");
         };
       });
     };
@@ -65928,8 +66102,12 @@ body.lite .spkb>.spkr{animation:none}
               localStorage.removeItem("m11_xsp");
             } catch (e) {
             }
+            try {
+              OS.xspServer && OS.xspServer.clear();
+            } catch (e) {
+            }
             ee.className = "err ok";
-            ee.textContent = "Xiara Security Pass retiré";
+            ee.textContent = T("Xiara Security Pass retiré");
             v = "";
             setTimeout(() => {
               dd.textContent = "";
@@ -65951,6 +66129,157 @@ body.lite .spkb>.spkr{animation:none}
             ee.className = "err";
             ee.textContent = "Seuls les numéros d'urgence (112, 15, 17, 18…) sont possibles ici";
           }
+        };
+      });
+    };
+    P.tfa = () => {
+      let ses = null, tries = 0;
+      page("tfa", '<div class="big" style="width:90px;height:90px;margin:4px auto 14px"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px"><rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></div>\n      <h1 style="text-align:center">Vérification en 2 étapes</h1><p class="sub" style="text-align:center" id="ts">Un code va s\'afficher sur '.concat(E(D.tfaDevs.slice(0, 3).join(", ")), '. Tape-le ici.</p>\n      <input class="f" id="tc" inputmode="numeric" maxlength="7" placeholder="000 000" style="text-align:center;font-size:24px;letter-spacing:6px" disabled><div class="err" id="te" style="text-align:center"></div>\n      <div class="grow"></div><button class="go" data-c disabled>Vérifier</button><button class="lnk" data-lost>Je n\'ai plus accès à mes appareils</button>'), async (p) => {
+        const st = p.querySelector("#ts"), ci = p.querySelector("#tc"), bt = p.querySelector("[data-c]"), er = p.querySelector("#te");
+        p.querySelector("[data-lost]").onclick = () => {
+          ses && ses.end();
+          go("lost");
+        };
+        try {
+          ses = await OS.tfaStart(D.tfaMid);
+        } catch (x) {
+          er.textContent = T("Serveur indisponible");
+          return;
+        }
+        let h = null;
+        bt.onclick = async () => {
+          if (!h || bt.disabled) return;
+          bt.disabled = true;
+          const ok = await ses.check(ci.value, h);
+          bt.disabled = false;
+          if (ok) {
+            ses.end();
+            bt.disabled = true;
+            try {
+              D.after && await D.after();
+            } catch (x) {
+            }
+            D.after = null;
+            D.pw2 = "";
+            go("lock");
+          } else {
+            tries++;
+            er.textContent = T("Code incorrect");
+            if (tries >= 3) {
+              er.textContent = T("Trop d'essais. Recommence la connexion.");
+              D.after = null;
+              D.pw2 = "";
+              ses.end();
+              setTimeout(() => {
+                stk = [];
+                P.acc();
+              }, 1600);
+            }
+          }
+        };
+        ci.onkeydown = (e) => {
+          if (e.key === "Enter") bt.click();
+        };
+        while (p.isConnected && curP === "tfa") {
+          const v = await ses.poll();
+          if (v && v.st === "no") {
+            er.textContent = T("Connexion refusée depuis ton autre appareil");
+            D.after = null;
+            D.pw2 = "";
+            ses.end();
+            bt.disabled = true;
+            ci.disabled = true;
+            return;
+          }
+          if (v && v.st === "code" && !h) {
+            h = v.h;
+            ci.disabled = false;
+            bt.disabled = false;
+            ci.focus();
+            st.textContent = T("Tape le code affiché sur") + " « " + (v.by || "") + " ».";
+          }
+          await W(2500);
+        }
+      });
+    };
+    P.lock = () => {
+      page("lock", '<h1>Protège ton appareil</h1><p class="sub">Il sera demandé pour déverrouiller l\'écran. Le XSP utilisera le mot de passe de ton compte.</p>\n      <button class="ch" data-k="pin"><i><svg viewBox="0 0 24 24" fill="#fff"><circle cx="6" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="18" cy="12" r="2"/></svg></i><span><b>Code à 6 chiffres</b><small>Le plus rapide</small></span></button>\n      <button class="ch" data-k="pw"><i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="3" y="8" width="18" height="8" rx="3"/><path d="M7 12h.01M11 12h.01M15 12h.01"/></svg></i><span><b>Mot de passe</b><small>Lettres et chiffres, 4 à 36 caractères</small></span></button>\n      <div class="grow"></div><button class="lnk" data-skip style="color:#5b6470">Plus tard</button>', (p) => {
+        p.querySelector("[data-k=pin]").onclick = () => go("lpin");
+        p.querySelector("[data-k=pw]").onclick = () => go("lpw");
+        p.querySelector("[data-skip]").onclick = () => finish(D.how || "Connexion avec mot de passe");
+      });
+    };
+    const lockDone = async (mode, val) => {
+      S.sec = S.sec || {};
+      if (mode === "pin") {
+        S.sec.pin = await hashSecret(val);
+        S.sec.pinLen = 6;
+        S.sec.mode = "pin";
+      } else {
+        S.sec.pw = await hashSecret(val);
+        S.sec.mode = "pw";
+      }
+      S.sec.fails = 0;
+      S.sec.lockUntil = 0;
+      try {
+        typeof secured === "function" && secured();
+      } catch (e) {
+      }
+      save();
+      finish(D.how || "Connexion avec mot de passe");
+    };
+    P.lpin = () => {
+      let first = null, v = "";
+      page("lpin", '<h1 style="text-align:center" id="lh">Crée un code</h1><p class="sub" style="text-align:center" id="lp">6 chiffres</p><div class="dsp" id="ld" style="letter-spacing:14px">○○○○○○</div><div class="err" id="le" style="text-align:center"></div>\n      <div class="kp">'.concat(["1", "2", "3", "4", "5", "6", "7", "8", "9", "", "0", "⌫"].map((k) => k ? '<button data-k="'.concat(k, '">').concat(k, "</button>") : "<span></span>").join(""), "</div>"), (p) => {
+        const dd = p.querySelector("#ld"), er = p.querySelector("#le"), lh = p.querySelector("#lh");
+        const dr = () => dd.textContent = "●".repeat(v.length) + "○".repeat(6 - v.length);
+        p.querySelector(".kp").onclick = async (e) => {
+          const b = e.target.closest("[data-k]");
+          if (!b) return;
+          const k = b.dataset.k;
+          if (k === "⌫") {
+            v = v.slice(0, -1);
+            dr();
+            return;
+          }
+          if (v.length >= 6) return;
+          v += k;
+          dr();
+          if (v.length < 6) return;
+          await W(150);
+          if (!first) {
+            if (typeof weakPin === "function" && weakPin(v)) {
+              er.textContent = T("Code trop simple, choisis-en un autre");
+              v = "";
+              dr();
+              return;
+            }
+            first = v;
+            v = "";
+            dr();
+            er.textContent = "";
+            lh.textContent = T("Confirme le code");
+            return;
+          }
+          if (v !== first) {
+            er.textContent = T("Les codes ne correspondent pas");
+            first = null;
+            v = "";
+            dr();
+            lh.textContent = T("Crée un code");
+            return;
+          }
+          lockDone("pin", v);
+        };
+      });
+    };
+    P.lpw = () => {
+      page("lpw", '<h1>Mot de passe de l\'appareil</h1><p class="sub">4 à 36 caractères.</p><input class="f" type="password" id="a1" placeholder="Mot de passe" autocomplete="new-password"><input class="f" type="password" id="a2" placeholder="Confirmer le mot de passe" autocomplete="new-password"><div class="err" id="ae2"></div><div class="grow"></div><button class="go" data-c>Terminer</button>', (p) => {
+        p.querySelector("[data-c]").onclick = () => {
+          const a = p.querySelector("#a1").value, b = p.querySelector("#a2").value, er = p.querySelector("#ae2");
+          if (a.length < 4 || a.length > 36) return er.textContent = T("4 à 36 caractères");
+          if (a !== b) return er.textContent = T("Les deux mots de passe sont différents");
+          lockDone("pw", a);
         };
       });
     };
@@ -66079,7 +66408,7 @@ body.lite .spkb>.spkr{animation:none}
     }
     const ls = j.ls || {};
     Object.keys(ls).forEach((k) => {
-      if (k === LS || /^m11_(sess|xsp|upd)$/.test(k)) return;
+      if (k === LS || /^m11_(sess|xsp|upd|dev|logint|loginseen|xspreg|newlogin)$/.test(k)) return;
       try {
         localStorage.setItem(k, ls[k]);
       } catch (e) {
@@ -66107,6 +66436,578 @@ body.lite .spkb>.spkr{animation:none}
   };
   const ti = setInterval(tryRun, 300);
   OS.setup2 = run;
+})();
+</script>
+
+<style>
+/* ===== v67 : appareils du compte, localiser, alertes de connexion, double vérification, XSP serveur ===== */
+.ac9{display:flex;flex-direction:column;gap:12px}
+.ac9 .cd{background:var(--card,rgba(127,127,127,.12));border-radius:20px;padding:14px 16px}
+.ac9 .hd{display:flex;align-items:center;gap:12px}
+.ac9 .hd i{width:42px;height:42px;border-radius:13px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#0d9488,#14c8b4);color:#fff;font-style:normal}
+.ac9 .hd i svg{width:22px;height:22px}
+.ac9 .hd span{flex:1;min-width:0}.ac9 .hd b{display:block;font-size:15.5px}.ac9 .hd small{display:block;font-size:12.5px;opacity:.65}
+.ac9 .me{font-size:11px;font-weight:800;padding:3px 8px;border-radius:8px;background:rgba(20,200,180,.18);color:#14c8b4;margin-left:6px}
+.ac9 .r{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.ac9 .r button{height:38px;padding:0 14px;border-radius:19px;border:0;background:rgba(127,127,127,.16);color:inherit;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer}
+.ac9 .r button.p{background:linear-gradient(135deg,#0d9488,#14c8b4);color:#fff}.ac9 .r button.dg{color:#ff6b62}
+.ac9 .map{position:relative;margin-top:12px;height:180px;border-radius:16px;overflow:hidden;background:#cfd8dc}
+.ac9 .map img{position:absolute;width:256px;height:256px}
+.ac9 .map b{position:absolute;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#14c8b4;border:3px solid #fff;box-shadow:0 0 0 6px rgba(20,200,180,.3)}
+.ac9 .sw9{display:flex;align-items:center;gap:12px;cursor:pointer}.ac9 .sw9 span{flex:1}.ac9 .sw9 b{display:block}.ac9 .sw9 small{opacity:.65;font-size:12.5px}
+.ac9 .tg9{width:48px;height:28px;border-radius:14px;background:rgba(127,127,127,.35);position:relative;flex:none;transition:background .2s}
+.ac9 .tg9:after{content:'';position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform .2s}
+.ac9 .tg9.on{background:#14c8b4}.ac9 .tg9.on:after{transform:translateX(20px)}
+.ac9 .gl9{font-size:12.5px;font-weight:800;opacity:.6;text-transform:uppercase;letter-spacing:.5px;margin:6px 4px -4px}
+.ac9 .li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(127,127,127,.15);font-size:13.5px}.ac9 .li:last-child{border:0}.ac9 .li span{opacity:.7}
+#al9{position:fixed;inset:0;z-index:2147481500;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(6px)}
+#al9 .c{width:min(400px,100%);background:#11151c;color:#fff;border-radius:26px;padding:22px;text-align:center}
+#al9 .c i{width:64px;height:64px;border-radius:20px;margin:0 auto 12px;display:grid;place-items:center;background:linear-gradient(135deg,#0d9488,#14c8b4)}
+#al9 .c i svg{width:32px;height:32px}
+#al9 .c b{font-size:19px;display:block}#al9 .c p{opacity:.8;font-size:14px;line-height:1.5;margin:8px 0 16px}
+#al9 .code{font-size:40px;font-weight:900;letter-spacing:8px;margin:6px 0 4px;font-variant-numeric:tabular-nums;color:#5ef2c8}
+#al9 .c button{width:100%;height:48px;border:0;border-radius:16px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;margin-top:8px}
+#al9 .c .p{background:linear-gradient(135deg,#0d9488,#14c8b4);color:#fff}#al9 .c .n{background:#3a1416;color:#ff8a80}#al9 .c .s{background:rgba(255,255,255,.1);color:#fff}
+#rg9{position:fixed;inset:0;z-index:2147482600;background:radial-gradient(circle,#0d9488,#04161a 70%);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+#rg9 .pu{width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.15);display:grid;place-items:center;animation:rg9p 1s ease-in-out infinite}
+#rg9 .pu svg{width:56px;height:56px}
+@keyframes rg9p{50%{transform:scale(1.12);background:rgba(255,255,255,.28)}}
+#rg9 b{font-size:24px}#rg9 p{opacity:.85;max-width:340px;line-height:1.5}
+#rg9 button{height:54px;padding:0 34px;border:0;border-radius:27px;background:#fff;color:#0d9488;font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+</style>
+<script>(() => {
+  const AND = window.XiaraAndroid;
+  const E = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+  const SV = (d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">' + d + "</svg>";
+  const IC = {
+    pin: SV('<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
+    bell: SV('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>'),
+    key: SV('<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>'),
+    phone: SV('<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>'),
+    pc: SV('<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>'),
+    alert: SV('<path d="M12 3l9.5 17h-19z"/><path d="M12 10v4.5M12 17.5v.5"/>')
+  };
+  const myDev = () => {
+    try {
+      return localStorage.getItem("m11_dev") || S.device && S.device.owner || "";
+    } catch (e) {
+      return S.device && S.device.owner || "";
+    }
+  };
+  const andId = () => {
+    try {
+      return AND && AND.deviceId ? String(AND.deviceId() || "") : "";
+    } catch (e) {
+      return "";
+    }
+  };
+  const xspKey = () => {
+    const a = andId();
+    return a ? "a_" + a.replace(/[^a-zA-Z0-9]/g, "") : myDev();
+  };
+  const K = () => {
+    const m = S.profile && S.profile.mid;
+    return m ? RELAY.k(String(m).toLowerCase()) : null;
+  };
+  const P = (k) => "m11/acct/" + K() + "/" + k;
+  const devName = () => S.device && S.device.name || (OS.devType ? { pc: "PC", tab: "Tablette" }[OS.devType()] || "Téléphone" : "Appareil");
+  const devKind = () => OS.devType ? OS.devType() : "phone";
+  const sysName = () => window.__NEXA ? "nexaOS" : AND ? "modestOS (Android)" : "modest​OS";
+  const on = () => {
+    try {
+      return RELAY.on ? RELAY.on() : true;
+    } catch (e) {
+      return false;
+    }
+  };
+  const ago = (t) => {
+    const s = Math.round((Date.now() - t) / 1e3);
+    if (s < 60) return "à l'instant";
+    if (s < 3600) return "il y a " + Math.round(s / 60) + " min";
+    if (s < 86400) return "il y a " + Math.round(s / 3600) + " h";
+    return new Date(t).toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+  };
+  OS.acctDev = myDev;
+  OS.xspKey = xspKey;
+  OS.xspServer = {
+    get: async () => {
+      try {
+        return await RELAY.get("m11/xsp/" + xspKey());
+      } catch (e) {
+        return null;
+      }
+    },
+    set: async (rec) => {
+      try {
+        await RELAY.put("m11/xsp/" + xspKey(), rec);
+      } catch (e) {
+      }
+    },
+    clear: async () => {
+      try {
+        await RELAY.del("m11/xsp/" + xspKey());
+      } catch (e) {
+      }
+    }
+  };
+  const xspRegister = () => {
+    if (!S.setup || !S.profile || !S.profile.pw || !S.profile.mid || !on()) return;
+    const st = (() => {
+      try {
+        return JSON.parse(localStorage.getItem("m11_xspreg") || "null");
+      } catch (e) {
+        return null;
+      }
+    })();
+    if (st && st.mid === S.profile.mid && st.k === xspKey() && Date.now() - st.t < 864e5) return;
+    OS.xspServer.set({ mid: S.profile.mid, first: S.profile.first || "", pw: S.profile.pw, t: Date.now() }).then(() => {
+      try {
+        localStorage.setItem("m11_xspreg", JSON.stringify({ mid: S.profile.mid, k: xspKey(), t: Date.now() }));
+      } catch (e) {
+      }
+    });
+  };
+  let myLoginT = 0;
+  try {
+    myLoginT = +localStorage.getItem("m11_logint") || 0;
+  } catch (e) {
+  }
+  const beat = async () => {
+    if (!S.setup || !K() || !on()) return;
+    const d = myDev();
+    if (!d) return;
+    try {
+      await RELAY.patch(P("devs/" + d), { n: devName(), k: devKind(), os: sysName(), t: Date.now(), since: myLoginT || Date.now() });
+    } catch (e) {
+    }
+    try {
+      const r = await RELAY.get(P("rev/" + d));
+      if (r && r.t && r.t > (myLoginT || 0)) return kicked(r);
+    } catch (e) {
+    }
+  };
+  const kicked = (r) => {
+    if (document.getElementById("al9k")) return;
+    const o = document.createElement("div");
+    o.id = "al9";
+    o.innerHTML = '<div class="c" id="al9k"><i>'.concat(IC.key, "</i><b>Appareil déconnecté</b><p>Le propriétaire du compte ").concat(E(S.profile && S.profile.mid || ""), " a déconnecté cet appareil").concat(r.by ? " depuis « " + E(r.by) + " »" : "", '. Les données du compte vont être effacées de cet appareil.</p><button class="p">OK</button></div>');
+    document.body.appendChild(o);
+    const go = () => {
+      try {
+        const keep = ["m11_dev", "m11_xsp"];
+        Object.keys(localStorage).forEach((k) => {
+          if (!keep.includes(k) && (k === LS || /^m11_/.test(k))) localStorage.removeItem(k);
+        });
+      } catch (e) {
+      }
+      try {
+        window.__m11rb && __m11rb();
+      } catch (e) {
+      }
+      window.__m11rb && window.__m11rb(), location.reload();
+    };
+    o.querySelector("button").onclick = go;
+    setTimeout(go, 15e3);
+  };
+  const postLogin = async () => {
+    let f = null;
+    try {
+      f = JSON.parse(localStorage.getItem("m11_newlogin") || "null");
+    } catch (e) {
+    }
+    if (!f || !K() || !on()) return;
+    const t = f.t || Date.now();
+    myLoginT = t;
+    try {
+      localStorage.setItem("m11_logint", String(t));
+    } catch (e) {
+    }
+    try {
+      await RELAY.put(P("logins/l" + t.toString(36) + myDev().slice(0, 4)), { dev: myDev(), n: devName(), k: devKind(), how: f.how || "Connexion", t });
+    } catch (e) {
+      return;
+    }
+    try {
+      localStorage.removeItem("m11_newlogin");
+    } catch (e) {
+    }
+  };
+  const seenKey = "m11_loginseen";
+  const checkLogins = async () => {
+    if (!S.setup || !K() || !on() || document.getElementById("al9")) return;
+    let seen = 0;
+    try {
+      seen = +localStorage.getItem(seenKey) || 0;
+    } catch (e) {
+    }
+    if (!seen) {
+      seen = Date.now();
+      try {
+        localStorage.setItem(seenKey, String(seen));
+      } catch (e) {
+      }
+      return;
+    }
+    let L = null;
+    try {
+      L = await RELAY.get(P("logins"));
+    } catch (e) {
+      return;
+    }
+    if (!L) return;
+    const me = myDev();
+    const nw = Object.entries(L).map(([id, x2]) => Object.assign({ id }, x2)).filter((x2) => x2 && x2.t > seen && x2.dev !== me).sort((a, b) => a.t - b.t);
+    if (!nw.length) return;
+    const x = nw[nw.length - 1];
+    try {
+      localStorage.setItem(seenKey, String(Date.now()));
+    } catch (e) {
+    }
+    try {
+      notch("Nouvelle connexion : " + (x.n || "appareil"), "lock", 3e3);
+    } catch (e) {
+    }
+    try {
+      addNotif({ id: "acct:" + x.id, title: "Nouvelle connexion à ton compte", text: (x.n || "Un appareil") + " · " + (x.how || "Connexion") + " · " + new Date(x.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), icon: "lock" });
+    } catch (e) {
+    }
+    const o = document.createElement("div");
+    o.id = "al9";
+    o.innerHTML = '<div class="c"><i>'.concat(IC.alert, "</i><b>Nouvelle connexion</b><p>« ").concat(E(x.n || "Un appareil"), " » s'est connecté à ton compte ").concat(E(S.profile.mid), "<br>").concat(E(x.how || "Connexion"), " · ").concat(new Date(x.t).toLocaleString("fr-FR", { weekday: "long", hour: "2-digit", minute: "2-digit" }), '</p><button class="p" data-y>C\'était moi</button><button class="n" data-n>Ce n\'est pas moi</button></div>');
+    document.body.appendChild(o);
+    o.querySelector("[data-y]").onclick = () => o.remove();
+    o.querySelector("[data-n]").onclick = async () => {
+      try {
+        await RELAY.put(P("rev/" + x.dev), { t: Date.now(), by: devName() });
+      } catch (e) {
+      }
+      o.querySelector(".c").innerHTML = "<i>".concat(IC.key, "</i><b>Appareil déconnecté</b><p>« ").concat(E(x.n || ""), ' » ne peut plus utiliser ton compte. Change ton mot de passe Xmail dès que possible (Paramètres › Compte Xmail).</p><button class="s">Fermer</button>');
+      o.querySelector("button").onclick = () => o.remove();
+    };
+  };
+  const cfg = async () => {
+    try {
+      return await RELAY.get(P("cfg")) || {};
+    } catch (e) {
+      return {};
+    }
+  };
+  let tfaBusy = false;
+  const tfaH = async (id, c) => {
+    c = String(c).replace(/\D/g, "");
+    try {
+      const k = await crypto.subtle.importKey("raw", new TextEncoder().encode(c), "PBKDF2", false, ["deriveBits"]);
+      const b = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: new TextEncoder().encode("m11tfa:" + id), iterations: 2e5, hash: "SHA-256" }, k, 256);
+      return "p2:" + [...new Uint8Array(b)].map((x) => x.toString(16).padStart(2, "0")).join("");
+    } catch (e) {
+      return sha256hex(id + ":" + c);
+    }
+  };
+  const checkTfa = async () => {
+    if (tfaBusy || !S.setup || !K() || !on() || document.hidden) return;
+    let R = null;
+    try {
+      R = await RELAY.get(P("tfa"));
+    } catch (e) {
+      return;
+    }
+    if (!R) return;
+    const x = Object.entries(R).map(([id, v]) => Object.assign({ id }, v)).find((v) => v && v.st === "wait" && Date.now() - v.t < 5 * 6e4 && v.dev !== myDev());
+    if (!x) return;
+    tfaBusy = true;
+    const c = String(1e5 + crypto.getRandomValues(new Uint32Array(1))[0] % 9e5);
+    try {
+      await RELAY.patch(P("tfa/" + x.id), { st: "code", h: await tfaH(x.id, c), by: devName(), bt: Date.now() });
+    } catch (e) {
+      tfaBusy = false;
+      return;
+    }
+    const o = document.createElement("div");
+    o.id = "al9";
+    o.innerHTML = '<div class="c"><i>'.concat(IC.key, "</i><b>Code de connexion</b><p>« ").concat(E(x.n || "Un appareil"), ' » veut se connecter à ton compte. Si c\'est toi, tape ce code sur cet appareil :</p><div class="code">').concat(c.slice(0, 3), " ").concat(c.slice(3), '</div><p style="margin-top:4px;font-size:12.5px">Valable 5 minutes. Ne le donne à personne.</p><button class="s" data-y>Fermer</button><button class="n" data-n>Ce n\'est pas moi</button></div>');
+    document.body.appendChild(o);
+    try {
+      navigator.vibrate && navigator.vibrate([40, 60, 40]);
+    } catch (e) {
+    }
+    const done = () => {
+      o.remove();
+      tfaBusy = false;
+    };
+    o.querySelector("[data-y]").onclick = done;
+    o.querySelector("[data-n]").onclick = async () => {
+      try {
+        await RELAY.patch(P("tfa/" + x.id), { st: "no" });
+      } catch (e) {
+      }
+      done();
+      notch("Connexion refusée", "ok", 1800);
+    };
+    const w = setInterval(async () => {
+      let v = null;
+      try {
+        v = await RELAY.get(P("tfa/" + x.id));
+      } catch (e) {
+      }
+      if (!v || v.st !== "code" || Date.now() - x.t > 5 * 6e4) {
+        clearInterval(w);
+        if (o.isConnected) done();
+      }
+    }, 3e3);
+  };
+  OS.tfaNeeded = async (mid) => {
+    const k = RELAY.k(String(mid).toLowerCase());
+    let D = null, C = {};
+    try {
+      D = await RELAY.get("m11/acct/" + k + "/devs");
+      C = await RELAY.get("m11/acct/" + k + "/cfg") || {};
+    } catch (e) {
+      return null;
+    }
+    if (C.tfa === false || !D) return null;
+    let rv = {};
+    try {
+      rv = await RELAY.get("m11/acct/" + k + "/rev") || {};
+    } catch (e) {
+    }
+    const me = myDev();
+    const L = Object.entries(D).filter(([id, v]) => id !== me && v && Date.now() - v.t < 30 * 864e5 && !(rv[id] && rv[id].t > (v.since || 0))).map(([id, v]) => v.n || "Appareil");
+    return L.length ? L : null;
+  };
+  OS.tfaStart = async (mid) => {
+    const k = RELAY.k(String(mid).toLowerCase());
+    const id = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+    await RELAY.put("m11/acct/" + k + "/tfa/" + id, { dev: myDev(), n: devName(), t: Date.now(), st: "wait" });
+    return { poll: async () => {
+      try {
+        return await RELAY.get("m11/acct/" + k + "/tfa/" + id);
+      } catch (e) {
+        return null;
+      }
+    }, check: async (code, h) => await tfaH(id, code) === h, end: () => RELAY.del("m11/acct/" + k + "/tfa/" + id).catch(() => {
+    }) };
+  };
+  S.find = S.find || {};
+  const report = () => {
+    if (!S.setup || !K() || !on() || S.find.off || !navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(async (p) => {
+      let bat = null;
+      try {
+        if (AND) {
+          const st = JSON.parse(AND.state() || "{}");
+          bat = st.bat;
+        } else if (navigator.getBattery) {
+          bat = Math.round((await navigator.getBattery()).level * 100);
+        }
+      } catch (e) {
+      }
+      try {
+        await RELAY.put(P("find/" + myDev()), { n: devName(), k: devKind(), lat: +p.coords.latitude.toFixed(5), lng: +p.coords.longitude.toFixed(5), acc: Math.round(p.coords.accuracy || 0), bat, t: Date.now() });
+      } catch (e) {
+      }
+    }, () => {
+    }, { maximumAge: 5 * 6e4, timeout: 2e4, enableHighAccuracy: false });
+  };
+  let ringing = false;
+  const ring = async (by) => {
+    if (ringing) return;
+    ringing = true;
+    const o = document.createElement("div");
+    o.id = "rg9";
+    o.innerHTML = '<div class="pu">'.concat(IC.bell, "</div><b>Cet appareil est recherché</b><p>« ").concat(E(by || "Un de tes appareils"), " » fait sonner ce ").concat(E(devName().toLowerCase()), ".</p><button>Arrêter</button>");
+    document.body.appendChild(o);
+    let ac = null, iv = 0;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      const g = ac.createGain();
+      g.gain.value = 0.9;
+      g.connect(ac.destination);
+      const beep = () => {
+        [0, 0.18, 0.36].forEach((d, i) => {
+          const os = ac.createOscillator();
+          os.type = "square";
+          os.frequency.value = i % 2 ? 1568 : 1319;
+          os.connect(g);
+          os.start(ac.currentTime + d);
+          os.stop(ac.currentTime + d + 0.14);
+        });
+      };
+      beep();
+      iv = setInterval(beep, 900);
+    } catch (e) {
+    }
+    try {
+      AND && AND.vibrate(600);
+    } catch (e) {
+    }
+    try {
+      navigator.vibrate && navigator.vibrate([400, 200, 400, 200, 400]);
+    } catch (e) {
+    }
+    const stop = () => {
+      clearInterval(iv);
+      try {
+        ac && ac.close();
+      } catch (e) {
+      }
+      o.remove();
+      ringing = false;
+    };
+    o.querySelector("button").onclick = stop;
+    setTimeout(() => {
+      if (o.isConnected) stop();
+    }, 12e4);
+  };
+  const checkCmd = async () => {
+    if (!S.setup || !K() || !on()) return;
+    let c = null;
+    try {
+      c = await RELAY.get(P("cmd/" + myDev()));
+    } catch (e) {
+      return;
+    }
+    if (!c) return;
+    try {
+      await RELAY.del(P("cmd/" + myDev()));
+    } catch (e) {
+    }
+    if (c.ring && Date.now() - c.ring < 5 * 6e4) ring(c.by);
+  };
+  const tick = () => {
+    xspRegister();
+    postLogin();
+    beat();
+    checkLogins();
+    checkCmd();
+  };
+  setTimeout(tick, 6e3);
+  setInterval(tick, 6e4);
+  setInterval(checkCmd, 2e4);
+  setInterval(checkTfa, 6e3);
+  setTimeout(report, 15e3);
+  setInterval(report, 15 * 6e4);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+      checkCmd();
+      checkTfa();
+      checkLogins();
+    }
+  });
+  const tile = (lat, lng, z) => {
+    const n = 2 ** z, x = (lng + 180) / 360 * n, r = lat * Math.PI / 180, y = (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n;
+    return { x, y };
+  };
+  const mapHTML = (lat, lng) => {
+    const z = 15, t = tile(lat, lng, z), tx = Math.floor(t.x), ty = Math.floor(t.y), fx = (t.x - tx) * 256, fy = (t.y - ty) * 256;
+    let h = "";
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) h += '<img alt="" onerror="this.style.visibility=\'hidden\'" src="https://tile.openstreetmap.org/'.concat(z, "/").concat(tx + dx, "/").concat(ty + dy, '.png" style="left:calc(50% + ').concat(dx * 256 - fx, "px);top:calc(50% + ").concat(dy * 256 - fy, 'px)">');
+    return h + '<b style="left:50%;top:50%"></b>';
+  };
+  const findPage = (b) => {
+    const draw = async () => {
+      if (!K()) {
+        b.innerHTML = '<div class="ac9"><div class="cd">Connecte un compte pour localiser tes appareils.</div></div>';
+        return;
+      }
+      b.innerHTML = '<div class="ac9"><div class="cd sw9" data-k="tg"><span><b>Localiser cet appareil</b><small>Envoie sa position toutes les 15 minutes, seulement à ton compte</small></span><i class="tg9 '.concat(S.find.off ? "" : "on", '"></i></div><div class="gl9">Mes appareils</div><div id="fl9"><div class="cd">Chargement…</div></div>\n      <div class="cd" style="font-size:12.5px;opacity:.7;line-height:1.5">Les positions viennent du GPS ou du réseau de chaque appareil, quand modest​OS est ouvert. Carte : © OpenStreetMap.</div></div>');
+      b.querySelector("[data-k=tg]").onclick = () => {
+        S.find.off = !S.find.off;
+        save();
+        if (!S.find.off) report();
+        draw();
+      };
+      let F = {}, D = {};
+      try {
+        [F, D] = await Promise.all([RELAY.get(P("find")), RELAY.get(P("devs"))]);
+        F = F || {};
+        D = D || {};
+      } catch (e) {
+        b.querySelector("#fl9").innerHTML = '<div class="cd">Serveur indisponible.</div>';
+        return;
+      }
+      const ids = [.../* @__PURE__ */ new Set([...Object.keys(D), ...Object.keys(F)])].sort((a, c) => a === myDev() ? -1 : c === myDev() ? 1 : ((F[c] || D[c] || {}).t || 0) - ((F[a] || D[a] || {}).t || 0));
+      b.querySelector("#fl9").innerHTML = ids.map((id) => {
+        const f = F[id], d = D[id] || {}, n = f && f.n || d.n || "Appareil", k = f && f.k || d.k;
+        return '<div class="cd" data-d="'.concat(E(id), '"><div class="hd"><i>').concat(k === "pc" ? IC.pc : IC.phone, "</i><span><b>").concat(E(n)).concat(id === myDev() ? '<span class="me">Cet appareil</span>' : "", "</b><small>").concat(f ? "Vu " + ago(f.t) + (f.bat != null ? " · batterie " + f.bat + " %" : "") + (f.acc ? " · ±" + f.acc + " m" : "") : "Position inconnue").concat(d.t ? " · en ligne " + ago(d.t) : "", "</small></span></div>\n        ").concat(f ? '<div class="map">'.concat(mapHTML(f.lat, f.lng), "</div>") : "", '<div class="r">').concat(id !== myDev() ? '<button class="p" data-ring>Faire sonner</button>' : "").concat(f ? '<button data-cp="'.concat(f.lat, ",").concat(f.lng, '">Copier la position</button>') : "", "</div></div>");
+      }).join("") || '<div class="cd">Aucun appareil pour l\'instant.</div>';
+      b.querySelectorAll("[data-ring]").forEach((x) => x.onclick = async () => {
+        const id = x.closest("[data-d]").dataset.d;
+        try {
+          await RELAY.put(P("cmd/" + id), { ring: Date.now(), by: devName() });
+          notch("L'appareil va sonner", "ok", 1800);
+        } catch (e) {
+          notch("Serveur indisponible", "err", 1800);
+        }
+      });
+      b.querySelectorAll("[data-cp]").forEach((x) => x.onclick = () => {
+        try {
+          navigator.clipboard.writeText(x.dataset.cp);
+          notch("Position copiée", "ok", 1400);
+        } catch (e) {
+        }
+      });
+    };
+    draw();
+  };
+  const secPage = (b) => {
+    const draw = async () => {
+      if (!K()) {
+        b.innerHTML = '<div class="ac9"><div class="cd">Aucun compte sur cet appareil.</div></div>';
+        return;
+      }
+      let D = {}, L = {}, C = {}, R = {};
+      try {
+        [D, L, C, R] = await Promise.all([RELAY.get(P("devs")), RELAY.get(P("logins")), cfg(), RELAY.get(P("rev"))]);
+        D = D || {};
+        L = L || {};
+        C = C || {};
+        R = R || {};
+      } catch (e) {
+        b.innerHTML = '<div class="ac9"><div class="cd">Serveur indisponible.</div></div>';
+        return;
+      }
+      const live = Object.entries(D).filter(([id, v]) => !(R[id] && R[id].t > (v.since || 0))).sort((a, c) => a[0] === myDev() ? -1 : c[0] === myDev() ? 1 : c[1].t - a[1].t);
+      b.innerHTML = '<div class="ac9"><div class="cd sw9" data-k="tfa"><span><b>Double vérification</b><small>Pour se connecter sur un nouvel appareil, il faut un code affiché sur un de tes appareils</small></span><i class="tg9 '.concat(C.tfa === false ? "" : "on", '"></i></div>\n      <div class="gl9">Appareils connectés (').concat(live.length, ")</div>").concat(live.map(([id, v]) => '<div class="cd" data-d="'.concat(E(id), '"><div class="hd"><i>').concat(v.k === "pc" ? IC.pc : IC.phone, "</i><span><b>").concat(E(v.n || "Appareil")).concat(id === myDev() ? '<span class="me">Cet appareil</span>' : "", "</b><small>").concat(v.os ? E(v.os) + " · " : "", "actif ").concat(ago(v.t), "</small></span></div>").concat(id !== myDev() ? '<div class="r"><button class="dg" data-out>Déconnecter</button></div>' : "", "</div>")).join(""), '\n      <div class="gl9">Dernières connexions</div><div class="cd">').concat(Object.values(L).filter(Boolean).sort((a, c) => c.t - a.t).slice(0, 10).map((x) => '<div class="li"><b>'.concat(E(x.n || "Appareil"), "</b><span>").concat(E(x.how || ""), " · ").concat(new Date(x.t).toLocaleString("fr-FR", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }), "</span></div>")).join("") || '<span style="opacity:.6">Aucune</span>', "</div></div>");
+      b.querySelector("[data-k=tfa]").onclick = async () => {
+        const v = C.tfa === false;
+        try {
+          await RELAY.patch(P("cfg"), { tfa: v });
+          notch(v ? "Double vérification activée" : "Double vérification désactivée", "ok", 1600);
+        } catch (e) {
+        }
+        draw();
+      };
+      b.querySelectorAll("[data-out]").forEach((x) => x.onclick = async () => {
+        const id = x.closest("[data-d]").dataset.d;
+        if (!await ask("Déconnecter cet appareil ?", "Le compte sera effacé de cet appareil la prochaine fois qu'il sera en ligne.", "Déconnecter", 1)) return;
+        try {
+          await RELAY.put(P("rev/" + id), { t: Date.now(), by: devName() });
+          notch("Appareil déconnecté", "ok", 1600);
+        } catch (e) {
+        }
+        draw();
+      });
+    };
+    draw();
+  };
+  window.SET_EXTRA = (window.SET_EXTRA || []).concat([
+    { a: "sec9", t: "Connexions à mon compte", s: "Appareils connectés, double vérification", c: "#0d9488", ic: '<rect x="4" y="10" width="16" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>' },
+    { a: "find9", t: "Localiser mes appareils", s: "Position et faire sonner", c: "#14c8b4", ic: '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>' }
+  ]);
+  if (RUN.settings) {
+    const _rs = RUN.settings;
+    RUN.settings = (root, arg) => {
+      const r = _rs(root, arg);
+      try {
+        if (root._P) {
+          root._P.find9 = { t: "Localiser mes appareils", f: (b) => findPage(b) };
+          root._P.sec9 = { t: "Connexions à mon compte", f: (b) => secPage(b) };
+        }
+      } catch (e) {
+      }
+      return r;
+    };
+  }
 })();
 </script>
 
